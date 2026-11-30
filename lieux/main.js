@@ -11,8 +11,8 @@
 
   const CONFIG = {
     paris: { id: 82, titre: 'Paris', query: [{t:'12'},{'f:1072':'Paris'},{sortby:'t'}] },
-    france: { id: 87, titre: 'France (hors Paris)', query: [{t:'12'},{'f:1072':'@--Paris'},{'f:231':'France'},{sortby:'t'}] },
-    monde: { id: 89, titre: 'Pays étrangers', query: [{t:'12'},{'f:231':'@--France'},{sortby:'t'}] }
+    france: { id: 87, titre: 'La France', query: [{t:'12'},{'f:1072':'@--Paris'},{'f:231':'France'},{sortby:'t'}] },
+    monde: { id: 89, titre: 'Le Monde', query: [{t:'12'},{'f:231':'@--France'},{sortby:'t'}] }
   };
   const state = {
     actif: true, territoire: 'paris', input: null, menu: null, nav: null,
