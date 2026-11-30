@@ -394,10 +394,18 @@
     state.observer.observe(document.querySelector('#hl-21')||document.body,
       {subtree:true,childList:true,characterData:true});
     actualiser();
-    // Démarrer sur Paris 82, sans dépendre du filtre 82 de l'ancienne configuration.
-    const tentative=()=>{if(widget()?.doSearchByID) changerTerritoire('paris');
-      else setTimeout(tentative,350);};
-    tentative();
+    /* Accès direct depuis les sous-menus de l'accueil */
+const params = new URLSearchParams(window.location.search);
+const destination = params.get('territoire');
+const territoireInitial = ['paris', 'france', 'monde'].includes(destination)
+  ? destination
+  : 'paris';
+
+const tentative = () => {
+  if (widget()?.doSearchByID) changerTerritoire(territoireInitial);
+  else setTimeout(tentative, 350);
+};
+tentative();
     state.detruire=()=>{
       state.actif=false;state.observer?.disconnect();cancelAnimationFrame(state.raf);
       state.abort?.abort();state.detachInput?.();state.handlers.forEach(fn=>fn());
