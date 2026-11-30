@@ -124,25 +124,54 @@
         padding-left:14px!important;text-align:left!important;
       }
       /* Menu dans les facettes, au premier plan : placement VALIDÉ dans le premier prototype. */
-      #ab-atlas-territoires-v29 {
-        position:relative!important;z-index:20!important;pointer-events:auto!important;
-        display:flex!important;flex-wrap:wrap;gap:8px;width:100%;
-        box-sizing:border-box;padding:10px 8px;margin:0 0 12px;
-        border-bottom:1px solid #d8d3cb;background:#faf8f4;
-        font-family:Arial,sans-serif;
-      }
-      #ab-atlas-territoires-v29 button {
-        position:relative!important;z-index:21!important;pointer-events:auto!important;
-        padding:8px 12px;border:1px solid #d8d3cb;border-radius:5px;
-        background:#faf8f4;color:#3978a8;cursor:pointer;
-        font:600 13px Arial,sans-serif;
-      }
-      #ab-atlas-territoires-v29 button[aria-pressed="true"] {
-        color:#fff;background:#3978a8;border-color:#3978a8;
-      }
-      #ab-atlas-territoires-v29 button:focus-visible {
-        outline:2px solid #c88a47;outline-offset:2px;
-      }
+     /* Navigation territoriale — onglets sobres et jointifs */
+#ab-atlas-territoires-v29 {
+  position:relative!important;
+  z-index:20!important;
+  pointer-events:auto!important;
+  display:flex!important;
+  flex-wrap:wrap;
+  gap:0;
+  width:100%;
+  box-sizing:border-box;
+  padding:10px 12px 0;
+  margin:0 0 12px;
+  border-bottom:1px solid #d8d3cb;
+  background:#faf8f4;
+  font-family:Arial,sans-serif;
+}
+
+#ab-atlas-territoires-v29 button {
+  position:relative!important;
+  z-index:21!important;
+  pointer-events:auto!important;
+  padding:11px 20px;
+  margin:0;
+  border:0;
+  border-bottom:3px solid transparent;
+  border-radius:0;
+  background:transparent;
+  color:#607080;
+  cursor:pointer;
+  font:600 14px Arial,sans-serif;
+  transition:color .15s,background .15s;
+}
+
+#ab-atlas-territoires-v29 button:hover {
+  color:#3978a8;
+  background:#f0f3f5;
+}
+
+#ab-atlas-territoires-v29 button[aria-pressed="true"] {
+  color:#246493;
+  background:transparent;
+  border-bottom:3px solid #3978a8;
+}
+
+#ab-atlas-territoires-v29 button:focus-visible {
+  outline:2px solid #c88a47;
+  outline-offset:-2px;
+}
       /* Mise en page validée en console : ne jamais revenir à height:auto.
          Hauteur suffisante pour les quatre facettes (recherche + 3 listes). */
       #hl-20:has(#ab-atlas-territoires-v29) {
