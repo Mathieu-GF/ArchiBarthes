@@ -137,7 +137,7 @@
   padding:10px 12px 0;
   margin:0 0 12px;
   border-bottom:1px solid #d8d3cb;
-  background:#faf8f4;
+  background:#fff;
   font-family:Arial,sans-serif;
 }
 
