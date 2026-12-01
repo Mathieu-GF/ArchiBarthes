@@ -1,4 +1,4 @@
-/* ArchiBarthes — contrôle des données, CMS 5309
+/* ArchiBarthes — tableau de bord, CMS 5309
  * Un seul fichier : critères documentaires + intervalles + série + tableau
  * synchronisés avec l'index et la visionneuse Heurist (sr3).
  * Le widget de recherche facettée n'est PAS nécessaire.
@@ -13,11 +13,12 @@
   const FILTERS = {
     lieux: { field: '238', type: '12', label: 'lieux' },
     personnes: { field: '16', type: '10', label: 'personnes' },
-    references: { field: '1069', type: '105', label: 'références' }
-    // Mots-clefs et Genre : ajouter après validation de leurs requêtes.
+    references: { field: '1069', type: '105', label: 'références' },
+    genre: { field: '1073', mode: 'field', label: 'genre' },
+    theme: { field: '1074', mode: 'field', label: 'thème' }
   };
-  const NAMES = { lieux: 'Lieux', personnes: 'Personnes', references: 'Références' };
-  const selections = { lieux: null, personnes: null, references: null };
+  const NAMES = { lieux: 'Lieux', personnes: 'Personnes', references: 'Références', genre: 'Genre', theme: 'Thème' };
+  const selections = { lieux: null, personnes: null, references: null, genre: null, theme: null };
   const state = {
     installed: false, items: [], selections, ids: null,
     serie: 'toutes', active: null, requestVersion: 0,
@@ -102,11 +103,11 @@
       #ab-controle-perso{margin-top:14px;margin-bottom:7px}
       #ab-controle-perso .ab-control-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
       .ab-control-title,.ab-section-label{font-size:11px;letter-spacing:.045em;font-weight:700;color:#27638a}
-      #ab-controle-perso .ab-control-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-      #ab-controle-perso .ab-control-group{display:flex;align-items:center;gap:12px;min-width:0}
-      #ab-controle-perso .ab-control-name{font-weight:600;min-width:76px}
+      #ab-controle-perso .ab-control-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+      #ab-controle-perso .ab-control-group{display:flex;align-items:center;gap:6px;min-width:0;justify-content:space-between}
+      #ab-controle-perso .ab-control-name{font-weight:600;min-width:0}
       #ab-controle-perso .ab-control-actions{display:flex;gap:6px;flex-wrap:wrap}
-      #ab-controle-perso button{padding:7px 12px;border:1px solid #cbd7e3;border-radius:4px;background:white;color:#235d96;cursor:pointer;font:600 12px Arial,sans-serif}
+      #ab-controle-perso button{padding:7px 9px;border:1px solid #cbd7e3;border-radius:4px;background:white;color:#235d96;cursor:pointer;font:600 12px Arial,sans-serif}
       #ab-controle-perso button:hover{background:#edf5fb}
       #ab-controle-perso button.ab-actif{background:#3978a8;color:#fff;border-color:#3978a8}
       #ab-affinage{margin-top:6px;margin-bottom:0;padding:10px 14px;background:#faf8f4;border:1px solid #e8e5e0;border-radius:4px}
@@ -143,8 +144,12 @@
       #ab-fiches-controle .ab-fc-liste{max-height:220px;overflow:auto;border:1px solid #e1e7ec;border-radius:4px}
       #ab-fiches-controle .ab-fc-ligne{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:7px 12px;border-bottom:1px solid #edf1f4}
       #ab-fiches-controle .ab-fc-ligne:nth-child(even){background:#f7f9fb}
-      @media(max-width:950px){#ab-controle-perso .ab-control-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-      @media(max-width:700px){#ab-affinage .ab-affinage-grid{grid-template-columns:1fr;gap:12px}#ab-controle-perso .ab-control-grid{grid-template-columns:1fr;gap:10px}#ab-fiches-controle .ab-fc-entete{flex-wrap:wrap}#ab-fiches-controle .ab-fc-recherche{grid-template-columns:1fr}}
+      @media(max-width:1150px){#ab-controle-perso .ab-control-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      @media(max-width:700px){#ab-affinage .ab-affinage-grid{grid-template-columns:1fr;gap:12px}#ab-controle-perso .ab-control-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#ab-fiches-controle .ab-fc-entete{flex-wrap:wrap}#ab-fiches-controle .ab-fc-recherche{grid-template-columns:1fr}}
+      @media(max-width:420px){#ab-controle-perso .ab-control-grid{grid-template-columns:1fr}}
+      /* Lecture confortable : laisser toute la hauteur aux widgets natifs. */
+      #cms-group-11,#cms-widget-12,#cms-widget-2362{height:max(700px,80vh)!important;min-height:max(700px,80vh)!important;max-height:none!important}
+      @media(max-width:700px){#cms-group-11,#cms-widget-12,#cms-widget-2362{height:70vh!important;min-height:450px!important;max-height:none!important}}
     `;
     document.head.appendChild(s);
   }
@@ -155,7 +160,7 @@
     if (!parent || !parent.isConnected) return false;
     const root = document.createElement('section');
     root.id = 'ab-controle-perso';
-    root.innerHTML = '<div class="ab-control-head"><div class="ab-control-title">CONTRÔLE DES DONNÉES</div><button type="button" data-action="reset">Tout réinitialiser</button></div><div class="ab-control-grid"></div>';
+    root.innerHTML = '<div class="ab-control-head"><div class="ab-control-title">TABLEAU DE BORD</div><button type="button" data-action="reset">Tout réinitialiser</button></div><div class="ab-control-grid"></div>';
     const grid = el('.ab-control-grid', root);
     for (const [key, config] of Object.entries(FILTERS)) {
       const group = document.createElement('div');
@@ -490,7 +495,11 @@
     const q = [{ t: '102' }];
     for (const [key, cfg] of Object.entries(FILTERS)) {
       if (!selections[key]) continue;
-      q.push({ [`linked_to:${cfg.field}`]: [{ t: cfg.type }, { exists: selections[key] === 'sans' ? 'NULL' : '' }] });
+      if (cfg.mode === 'field') {
+        q.push({ [`f:${cfg.field}`]: selections[key] === 'sans' ? 'NULL' : '' });
+      } else {
+        q.push({ [`linked_to:${cfg.field}`]: [{ t: cfg.type }, { exists: selections[key] === 'sans' ? 'NULL' : '' }] });
+      }
     }
     q.push({ sortby: 't' });
 
@@ -576,7 +585,7 @@
       let attempts = 0;
       const timer = setInterval(() => { if (loadRecords() || ++attempts > 40) clearInterval(timer); }, 500);
     }
-    console.info('[ArchiBarthes] Contrôle 5309 chargé — sans dépendance au widget facetté.');
+    console.info('[ArchiBarthes] Tableau de bord 5309 chargé — 5 critères, lecture agrandie.');
     return true;
   }
   if (!init()) {
