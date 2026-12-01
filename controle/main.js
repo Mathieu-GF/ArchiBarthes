@@ -361,8 +361,29 @@
     });
   }
 
+  // Toujours transmettre à l'index un recordset COMPLET et ordonné selon
+  // le tableau ArchiBarthes. En particulier, "Tout réinitialiser" ne doit
+  // jamais réafficher le recordset natif dans son ordre initial (0922, etc.).
+  // Les IDs Heurist, et non les numéros éditoriaux, identifient les fiches :
+  // la série « Non datée » peut réutiliser les mêmes numéros.
+  function orderedNativeRecordset(ids) {
+    if (!state.completeRecordset || !state.items.length) return null;
+    const raw = state.completeRecordset.getRecords();
+    const wanted = new Set(ids.map(String));
+    const orderedIds = [];
+    const records = {};
+    for (const fiche of state.items) {
+      const id = String(fiche.id);
+      if (wanted.has(id) && raw[id]) {
+        records[id] = raw[id];
+        orderedIds.push(id);
+      }
+    }
+    return state.completeRecordset.getSubSet(records, orderedIds);
+  }
+
   function displaySelection(filtered, unrestricted, query) {
-    // Le tableau personnel conserve le corpus complet (1250 fiches lors des tests).
+    // Le tableau personnel conserve son corpus complet (1250 fiches lors des tests).
     state.ids = unrestricted ? null : new Set(filtered.map(f => f.id));
     renderTable();
     const index = nativeIndex();
@@ -370,23 +391,19 @@
       console.warn('[ArchiBarthes] Index natif non prêt : tableau actualisé, lecture non synchronisée.');
       return;
     }
-    if (unrestricted) {
-      index.updateResultSet(state.nativeIndexOriginal);
-      return;
-    }
-    // Si l'index avait déjà un corpus natif, préserver ce périmètre.
-    // Sinon, il a été initialisé avec le corpus complet (widget facetté supprimé).
-    const set = state.ids;
-    const ids = state.nativeIndexOriginal.getIds().map(String).filter(id => set.has(id));
-    const raw = state.completeRecordset.getRecords();
-    const records = {};
-    const goodIds = [];
-    for (const id of ids) {
-      if (raw[id]) { records[id] = raw[id]; goodIds.push(id); }
-    }
-    const subset = state.completeRecordset.getSubSet(records, goodIds);
-    index.updateResultSet(subset, { q: query });
-    console.info('[ArchiBarthes] Résultats :', filtered.length, 'fiches tableau ;', goodIds.length, 'fiches index natif');
+
+    // Respecter le périmètre initial de l'index (1246 ou 1250 fiches),
+    // mais jamais son ordre, qui peut provenir d'une sélection antérieure.
+    const initialIds = state.nativeIndexOriginal.getIds().map(String);
+    const desiredIds = unrestricted
+      ? initialIds
+      : initialIds.filter(id => state.ids.has(id));
+    const ordered = orderedNativeRecordset(desiredIds);
+    if (!ordered) return;
+    index.updateResultSet(ordered, { q: query });
+    console.info('[ArchiBarthes] Résultats :',
+      unrestricted ? state.items.length : filtered.length,
+      'fiches tableau ;', ordered.getIds().length, 'fiches index natif');
   }
 
   function refresh() {
