@@ -129,7 +129,11 @@
       #ab-fiches-controle .ab-fc-result strong{font-size:23px;font-variant-numeric:tabular-nums}
       #ab-fiches-controle .ab-fc-result span{font-size:13px}
       #ab-fiches-controle #ab-fc-mode{font-size:11px;color:#64717a;line-height:1.5;margin-top:2px}
-      #ab-fiches-controle #ab-fc-toggle{flex:0 0 auto;margin-left:10px;padding:5px 8px;background:transparent;border:0;color:#3978a8;cursor:pointer;font:600 12px Arial,sans-serif}
+      #ab-fiches-controle .ab-fc-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+      #ab-fiches-controle #ab-fc-export{padding:5px 9px;border:1px solid #cbd7e3;border-radius:4px;background:#fff;color:#235d96;cursor:pointer;font:600 12px Arial,sans-serif;white-space:nowrap}
+      #ab-fiches-controle #ab-fc-export:hover{background:#edf5fb}
+      #ab-fiches-controle #ab-fc-export:disabled{opacity:.5;cursor:default}
+      #ab-fiches-controle #ab-fc-toggle{flex:0 0 auto;padding:5px 8px;background:transparent;border:0;color:#3978a8;cursor:pointer;font:600 12px Arial,sans-serif}
       #ab-fiches-controle #ab-fc-toggle:hover{text-decoration:underline}
       #ab-fiches-controle [hidden]{display:none!important}
       #ab-fiches-controle #ab-fc-details{margin-top:10px}
@@ -241,7 +245,7 @@
       <div class="ab-fc-entete"><div class="ab-fc-summary">
         <div class="ab-fc-result"><strong id="ab-result-total">—</strong><span id="ab-result-word">fiches à examiner</span></div>
         <div id="ab-fc-mode">Toutes les fiches</div>
-      </div><button type="button" id="ab-fc-toggle" aria-expanded="false" aria-controls="ab-fc-details">▸ Afficher le tableau</button></div>
+      </div><div class="ab-fc-actions"><button type="button" id="ab-fc-export" title="Exporter les fiches affichées dans la liste de contrôle">↓ Exporter Excel</button><button type="button" id="ab-fc-toggle" aria-expanded="false" aria-controls="ab-fc-details">▸ Afficher le tableau</button></div></div>
       <div id="ab-fc-details" hidden>
         <div class="ab-fc-recherche"><input id="ab-fc-numero" placeholder="Filtrer la liste par numéro…" aria-label="Filtrer le tableau par numéro"><input id="ab-fc-date" placeholder="Filtrer la liste par date…" aria-label="Filtrer le tableau par date"></div>
         <div class="ab-fc-compteur"></div><div class="ab-fc-liste"></div>
@@ -256,6 +260,7 @@
       button.setAttribute('aria-expanded', String(open));
     });
     for (const input of panel.querySelectorAll('input')) input.addEventListener('input', renderTable);
+    el('#ab-fc-export', panel).addEventListener('click', exportExcel);
   }
 
   function nativeIndex() {
@@ -302,15 +307,79 @@
     else if (y) parts.push(`Jusqu’au nº ${y}`);
     return parts.length ? parts.join(' · ') : 'Toutes les fiches';
   }
-  function renderTable() {
-    const panel = el('#ab-fiches-controle');
-    if (!panel) return;
+  // Les lignes exportées sont EXACTEMENT celles du tableau de contrôle,
+  // y compris les recherches locales par numéro et par date, même si le panneau est replié.
+  function tableSelection() {
     const qn = (el('#ab-fc-numero')?.value || '').trim().toLocaleLowerCase('fr');
     const qd = (el('#ab-fc-date')?.value || '').trim().toLocaleLowerCase('fr');
     const base = state.ids === null ? state.items : state.items.filter(f => state.ids.has(f.id));
     const visible = base.filter(f => f.number.toLocaleLowerCase('fr').includes(qn) && f.date.toLocaleLowerCase('fr').includes(qd));
+    return { base, visible };
+  }
+
+  function exportExcel() {
+    if (!state.completeRecordset || !state.items.length || !readInterval()) {
+      console.warn('[ArchiBarthes] Export indisponible : corpus non chargé ou intervalle invalide.');
+      return;
+    }
+    const { visible } = tableSelection();
+    if (!visible.length) return;
+
+    // TSV UTF-16 little endian avec BOM : accents et séparateurs reconnus par Excel.
+    // Les numéros purement numériques sont convertis en texte Excel afin de préserver
+    // leurs zéros initiaux. Toutes les autres valeurs restent du texte neutre.
+    const textExcel = value => {
+      const s = String(value ?? '').replace(/[\t\r\n]+/g, ' ');
+      // Prévenir l'exécution de formules venant des champs de la base.
+      return /^[=+@\-]/.test(s) ? "'" + s : s;
+    };
+    const lignes = [['Numéro', 'Date', 'Série', 'ID Heurist']];
+    for (const f of visible) {
+      const numero = /^\d+$/.test(f.number)
+        ? `="${f.number}"` : textExcel(f.number);
+      const date = f.date && /^[=+@\-]/.test(f.date)
+        ? textExcel(f.date) : `="${String(f.date ?? '').replace(/"/g, '""')}"`;
+      lignes.push([
+        numero,
+        date,
+        textExcel(f.undated ? 'Non datée' : 'Datée'),
+        textExcel(f.id)
+      ]);
+    }
+    const contenu = lignes.map(c => c.join('\t')).join('\r\n') + '\r\n';
+    const octets = new Uint8Array(2 + contenu.length * 2);
+    octets[0] = 0xff; octets[1] = 0xfe;
+    for (let i = 0; i < contenu.length; i++) {
+      const code = contenu.charCodeAt(i);
+      octets[2 + 2 * i] = code & 255;
+      octets[3 + 2 * i] = code >>> 8;
+    }
+    const fichier = new Blob([octets], { type: 'text/tab-separated-values;charset=utf-16le' });
+    const url = URL.createObjectURL(fichier);
+    const lien = document.createElement('a');
+    const stamp = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const dateFichier = `${stamp.getFullYear()}-${pad(stamp.getMonth() + 1)}-${pad(stamp.getDate())}`;
+    lien.href = url;
+    lien.download = `ArchiBarthes_controle_${dateFichier}_${visible.length}_fiches.tsv`;
+    document.body.appendChild(lien);
+    lien.click();
+    lien.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    console.info(`[ArchiBarthes] Export Excel : ${visible.length} fiches, dans l'ordre du tableau.`);
+  }
+
+  function renderTable() {
+    const panel = el('#ab-fiches-controle');
+    if (!panel) return;
+    const { base, visible } = tableSelection();
     const count = el('.ab-fc-compteur', panel);
     if (count) count.textContent = `${visible.length} / ${base.length} fiches`;
+    const exportButton = el('#ab-fc-export', panel);
+    if (exportButton) {
+      exportButton.disabled = !visible.length;
+      exportButton.title = `Exporter ${visible.length} fiche${visible.length > 1 ? 's' : ''} au format Excel TSV`;
+    }
     const fragment = document.createDocumentFragment();
     for (const f of visible) {
       const row = document.createElement('div'); row.className = 'ab-fc-ligne'; row.dataset.heuristId = f.id;
