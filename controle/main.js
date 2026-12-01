@@ -1,7 +1,7 @@
-/* ArchiBarthes — contrôle personnel, page CMS 5308 — V1
- * Module isolé. Ne remplace pas Discover, ses facettes ni son lecteur.
- * Les sept Saved Filters doivent être configurés dans le CMS.
- * V1 : commandes simples + liste exhaustive indépendante ; croisements futurs.
+/* ArchiBarthes — contrôle personnel, page CMS 5309
+ * Module global : commandes croisées + liste exhaustive indépendante.
+ * Préserve les facettes, l’index et le lecteur Heurist.
+ * GitHub assure l’historique des versions.
  */
 (() => {
   'use strict';
@@ -16,10 +16,25 @@
       { title: 'Références', without: 'Sans références', with: 'Avec références' }
     ]
   };
-  const state = { installed: false, items: [], nativeButtons: new Map(), active: CONFIG.rootFilter };
+  // Ajouter ultérieurement « Mots-clefs » et « Genre » ici après
+  // validation de leurs requêtes dans Heurist.
+  const CRITERIA = {
+    lieux: { field: '238', type: '12', label: 'lieux' },
+    personnes: { field: '16', type: '10', label: 'personnes' },
+    references: { field: '1069', type: '105', label: 'références' }
+  };
+  const BUTTONS = {
+    'Sans lieux': ['lieux', 'sans'], 'Avec lieux': ['lieux', 'avec'],
+    'Sans personnes': ['personnes', 'sans'], 'Avec personnes': ['personnes', 'avec'],
+    'Sans références': ['references', 'sans'], 'Avec références': ['references', 'avec']
+  };
+  const selections = Object.fromEntries(Object.keys(CRITERIA).map(k => [k, null]));
+  const state = {
+    installed: false, items: [], nativeButtons: new Map(), active: CONFIG.rootFilter,
+    selections, ids: null, requestVersion: 0
+  };
   window.abControle5308V1 = state;
   const $ = (s, root=document) => root.querySelector(s);
-  const escapeSelector = s => CSS.escape(s);
   const dateFormat = (iso) => {
     const m = String(iso || '').match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/);
     if (!m) return null;
@@ -126,15 +141,19 @@
       area.append(label,actions);grid.append(area);
     });
     control.append(grid);
-    control.addEventListener('click',e=>{
-      const b=e.target.closest('button[data-filtre]');if(!b)return;
-      const native=nativeButton(b.dataset.filtre);
-      if(!native){console.warn('Saved Filter introuvable :',b.dataset.filtre);return;}
-      native.click();state.active=b.dataset.filtre;
-      control.querySelectorAll('button[data-filtre]').forEach(x=>x.classList.toggle('ab-actif',x===b));
-      // V1 : ne pas prétendre que le tableau exhaustif est limité à ce filtre.
-      const caption=$('#ab-fc-mode');if(caption)caption.textContent='Corpus complet · synchronisation des critères à venir';
-      hideNative();
+    control.addEventListener('click', e => {
+      const button = e.target.closest('button[data-filtre]');
+      if (!button || !control.contains(button)) return;
+      const key = button.dataset.filtre;
+      if (key === CONFIG.rootFilter) {
+        for (const name of Object.keys(CRITERIA)) selections[name] = null;
+      } else {
+        const criterion = BUTTONS[key];
+        if (!criterion) return;
+        const [name, value] = criterion;
+        selections[name] = selections[name] === value ? null : value;
+      }
+      searchCrossed();
     });
     all.classList.add('ab-actif');
     // Insérer dans la même zone que la recherche masquée, sans masquer le parent.
@@ -150,30 +169,105 @@
     control.insertAdjacentElement('afterend',panel);
     panel.querySelectorAll('input').forEach(input=>input.addEventListener('input',renderTable));
   }
+  function selectedNames() {
+    return Object.entries(CRITERIA)
+      .filter(([name]) => selections[name] !== null)
+      .map(([name, config]) =>
+        `${selections[name] === 'sans' ? 'Sans' : 'Avec'} ${config.label}`);
+  }
+  function updateButtons() {
+    const control = $('#ab-controle-perso');
+    if (!control) return;
+    control.querySelectorAll('button[data-filtre]').forEach(button => {
+      const criterion = BUTTONS[button.dataset.filtre];
+      const isActive = criterion
+        ? selections[criterion[0]] === criterion[1]
+        : button.dataset.filtre === CONFIG.rootFilter && !selectedNames().length;
+      button.classList.toggle('ab-actif', isActive);
+      button.setAttribute('aria-pressed', String(isActive));
+    });
+  }
   function renderTable() {
-    const panel=$('#ab-fiches-controle');if(!panel)return;
-    const qnum=$('#ab-fc-numero').value.trim().toLocaleLowerCase('fr');
-    const qdate=$('#ab-fc-date').value.trim().toLocaleLowerCase('fr');
-    const selected=state.items.filter(f=>f.number.toLocaleLowerCase('fr').includes(qnum)&&f.date.toLocaleLowerCase('fr').includes(qdate));
-    $('.ab-fc-compteur',panel).textContent=`${selected.length} / ${state.items.length} fiches`;
-    const fragment=document.createDocumentFragment();
-    for(const f of selected){
-      const row=document.createElement('div');row.className='ab-fc-ligne';
-      const num=document.createElement('span');num.textContent=f.number;
-      const date=document.createElement('span');date.textContent=f.date;
-      row.append(num,date);fragment.append(row);
+    const panel = $('#ab-fiches-controle'); if (!panel) return;
+    const numInput = $('#ab-fc-numero');
+    const dateInput = $('#ab-fc-date');
+    if (!numInput || !dateInput) return;
+    const qnum = numInput.value.trim().toLocaleLowerCase('fr');
+    const qdate = dateInput.value.trim().toLocaleLowerCase('fr');
+    const base = state.ids === null ? state.items
+      : state.items.filter(f => state.ids.has(String(f.id)));
+    const selected = base.filter(f =>
+      f.number.toLocaleLowerCase('fr').includes(qnum) &&
+      f.date.toLocaleLowerCase('fr').includes(qdate));
+    $('.ab-fc-compteur', panel).textContent =
+      `${selected.length} / ${base.length} fiches`;
+    const fragment = document.createDocumentFragment();
+    for (const f of selected) {
+      const row = document.createElement('div');
+      row.className = 'ab-fc-ligne';
+      row.dataset.heuristId = String(f.id);
+      const num = document.createElement('span'); num.textContent = f.number;
+      const date = document.createElement('span'); date.textContent = f.date;
+      row.append(num, date); fragment.append(row);
     }
-    $('.ab-fc-liste',panel).replaceChildren(fragment);
+    $('.ab-fc-liste', panel).replaceChildren(fragment);
+  }
+  function searchCrossed() {
+    const version = ++state.requestVersion;
+    const caption = $('#ab-fc-mode');
+    const counter = $('#ab-fiches-controle .ab-fc-compteur');
+    const active = selectedNames();
+    updateButtons();
+    if (!active.length) {
+      state.ids = null;
+      if (caption) caption.textContent = 'Toutes les fiches';
+      renderTable();
+      return;
+    }
+    if (caption) caption.textContent = active.join(' ET ') + ' · recherche en cours…';
+    if (counter) counter.textContent = 'Recherche en cours…';
+    const query = [{ t: '102' }];
+    for (const [name, config] of Object.entries(CRITERIA)) {
+      if (!selections[name]) continue;
+      query.push({
+        [`linked_to:${config.field}`]: [
+          { t: config.type },
+          { exists: selections[name] === 'sans' ? 'NULL' : '' }
+        ]
+      });
+    }
+    query.push({ sortby: 't' });
+    const api = window.hWin?.HAPI4?.RecordSearch;
+    if (!api?.doSearchWithCallback) {
+      if (caption) caption.textContent = 'API Heurist indisponible';
+      return;
+    }
+    api.doSearchWithCallback({
+      q: query, w: 'all', detail: 'ids', limit: 10000
+    }, rs => {
+      // Éviter qu'une ancienne réponse écrase un croisement plus récent.
+      if (version !== state.requestVersion) return;
+      if (!rs) {
+        if (caption) caption.textContent = 'Erreur de recherche — réessayer';
+        if (counter) counter.textContent = 'Recherche indisponible';
+        return;
+      }
+      state.ids = new Set(rs.getIds().map(String));
+      if (caption) caption.textContent = active.join(' ET ');
+      renderTable();
+      console.info('[ArchiBarthes] Croisement :', active.join(' ET '),
+        state.ids.size, 'fiches');
+    });
   }
   function loadRecords() {
     const api=window.hWin?.HAPI4?.RecordSearch;
     if(!api?.doSearchWithCallback)return false;
     api.doSearchWithCallback({q:[{t:'102'}],w:'all',detail:'detail',limit:10000},rs=>{
-      if(!rs){console.warn('Contrôle 5308 : données indisponibles');return;}
+      if(!rs){console.warn('Contrôle 5309 : données indisponibles');return;}
       const records=rs.getIds().map(id=>({id:String(id),d:rs.getRecord(id)?.d||{}}));
       // Requête validée dans Filter Builder : identifie la série éditoriale non datée.
       api.doSearchWithCallback({q:[{t:'102'},{'f:1087':'non datée'},{sortby:'t'}],w:'all',detail:'ids',limit:10000},non=>{
-        if(!non){console.warn('Contrôle 5308 : série non datée indisponible');return;}
+        if(!non){console.warn('Contrôle 5309 : série non datée indisponible');return;}
         const nonIds=new Set(non.getIds().map(String));
         state.items=records.map(r=>{
           const parsed=decodeDate(r.d['9']?.[0]);const undated=nonIds.has(r.id);
@@ -181,7 +275,7 @@
         });
         state.items.sort((a,b)=>a.undated!==b.undated?(a.undated?1:-1):(a.undated?0:a.stamp)-(b.undated?0:b.stamp)||a.number.localeCompare(b.number,'fr',{numeric:true}));
         renderTable();
-        console.info(`ArchiBarthes contrôle 5308 : ${state.items.length} fiches ; ${nonIds.size} dans la série non datée.`);
+        console.info(`ArchiBarthes contrôle 5309 : ${state.items.length} fiches ; ${nonIds.size} dans la série non datée.`);
       });
     });
     return true;
@@ -202,11 +296,10 @@
       let tries=0;
       const timer=setInterval(()=>{if(loadRecords()||++tries>=30)clearInterval(timer);},500);
     }
-    console.info('ArchiBarthes contrôle 5308 V1 installé.');
+    console.info('ArchiBarthes contrôle 5309 — croisements intégrés.');
   }
   if(!init()){
     let tries=0;
     const timer=setInterval(()=>{init();if(state.installed||++tries>=60)clearInterval(timer);},500);
   }
 })();
-
