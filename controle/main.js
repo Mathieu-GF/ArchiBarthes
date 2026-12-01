@@ -1,6 +1,6 @@
 /* ArchiBarthes — contrôle personnel, page CMS 5309
- * Module global : commandes croisées + liste exhaustive indépendante.
- * Préserve les facettes, l’index et le lecteur Heurist.
+ * Module global : commandes croisées + deux résultats synchronisés.
+ * Préserve les facettes, le lecteur et les interactions natives Heurist.
  * GitHub assure l’historique des versions.
  */
 (() => {
@@ -31,7 +31,8 @@
   const selections = Object.fromEntries(Object.keys(CRITERIA).map(k => [k, null]));
   const state = {
     installed: false, items: [], nativeButtons: new Map(), active: CONFIG.rootFilter,
-    selections, ids: null, requestVersion: 0
+    selections, ids: null, requestVersion: 0, nativeIndexOriginal: null,
+    nativeIndexCaptured: false, searchTimer: null
   };
   window.abControle5308V1 = state;
   const $ = (s, root=document) => root.querySelector(s);
@@ -89,7 +90,11 @@
       #ab-controle-perso button:hover{background:#edf5fb}
       #ab-controle-perso button.ab-actif{background:#3978a8;color:white;border-color:#3978a8}
       #ab-fiches-controle{max-width:1440px;width:calc(100% - 40px);margin:12px auto;padding:10px 0 14px;border-bottom:1px solid #e1e7ec;font:13px Arial,sans-serif;box-sizing:border-box}
-      #ab-fiches-controle .ab-fc-entete{display:flex;justify-content:space-between;gap:10px;color:#1765a3;font-size:12px;margin-bottom:12px}
+      #ab-fiches-controle .ab-fc-entete{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#1765a3;font-size:12px;margin-bottom:10px}
+      #ab-fiches-controle .ab-fc-compteur{margin-left:auto;font-variant-numeric:tabular-nums}
+      #ab-fiches-controle #ab-fc-toggle{flex:0 0 auto;margin-left:20px;padding:5px 8px;background:transparent;border:0;color:#3978a8;cursor:pointer;font:600 12px Arial,sans-serif}
+      #ab-fiches-controle #ab-fc-toggle:hover{text-decoration:underline}
+      #ab-fiches-controle [hidden]{display:none!important}
       #ab-fiches-controle .ab-fc-recherche{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
       #ab-fiches-controle input{padding:9px 12px;border:1px solid #cbd7e3;border-radius:4px;box-sizing:border-box;width:100%;font-size:13px}
       #ab-fiches-controle .ab-fc-liste{max-height:220px;overflow:auto;border:1px solid #e1e7ec;border-radius:4px}
@@ -165,9 +170,17 @@
   function makeTable() {
     const control=$('#ab-controle-perso');if(!control)return;
     const panel=document.createElement('section');panel.id='ab-fiches-controle';
-    panel.innerHTML=`<div class="ab-fc-entete"><strong>FICHES CONCERNÉES</strong><span class="ab-fc-compteur">Chargement…</span></div><div id="ab-fc-mode" style="font-size:11px;color:#718094;margin-bottom:8px">Corpus complet · synchronisation des critères à venir</div><div class="ab-fc-recherche"><input id="ab-fc-numero" placeholder="Filtrer par numéro…" aria-label="Filtrer par numéro"><input id="ab-fc-date" placeholder="Filtrer par date…" aria-label="Filtrer par date"></div><div class="ab-fc-liste"></div>`;
+    panel.innerHTML=`<div class="ab-fc-entete"><strong>FICHES CONCERNÉES</strong><span class="ab-fc-compteur">Chargement…</span><button type="button" id="ab-fc-toggle" aria-expanded="false" aria-controls="ab-fc-details">▸ Afficher le tableau</button></div><div id="ab-fc-mode" style="font-size:11px;color:#718094;margin-bottom:8px">Toutes les fiches</div><div id="ab-fc-details" hidden><div class="ab-fc-recherche"><input id="ab-fc-numero" placeholder="Filtrer par numéro…" aria-label="Filtrer par numéro"><input id="ab-fc-date" placeholder="Filtrer par date…" aria-label="Filtrer par date"></div><div class="ab-fc-liste"></div></div>`;
     control.insertAdjacentElement('afterend',panel);
     panel.querySelectorAll('input').forEach(input=>input.addEventListener('input',renderTable));
+    const toggle = $('#ab-fc-toggle',panel);
+    const details = $('#ab-fc-details',panel);
+    toggle.addEventListener('click',()=>{
+      const ouvrir = details.hidden;
+      details.hidden = !ouvrir;
+      toggle.textContent = ouvrir ? '▾ Masquer le tableau' : '▸ Afficher le tableau';
+      toggle.setAttribute('aria-expanded',String(ouvrir));
+    });
   }
   function selectedNames() {
     return Object.entries(CRITERIA)
@@ -212,8 +225,43 @@
     }
     $('.ab-fc-liste', panel).replaceChildren(fragment);
   }
+  // Index natif Heurist : conserver son recordset initial (1246 fiches)
+  // et utiliser updateResultSet, validé en console sur 256 fiches.
+  // Ne pas substituer ici le corpus de 1250 fiches du tableau personnalisé.
+  function nativeIndex() {
+    const jq = window.hWin?.$ || window.jQuery;
+    const el = $('#cms-widget-12');
+    return jq && el ? jq(el).data('heuristResultList') : null;
+  }
+  function captureNativeIndex(index) {
+    if (!index || state.nativeIndexCaptured) return;
+    if (!index._currentRecordset?.getIds?.().length) return;
+    state.nativeIndexOriginal = index._currentRecordset;
+    state.nativeIndexCaptured = true;
+  }
+  function updateNativeIndex(recordset, query) {
+    const index = nativeIndex();
+    if (!index || typeof index.updateResultSet !== 'function') {
+      console.warn('[ArchiBarthes] Index natif Heurist non disponible.');
+      return false;
+    }
+    captureNativeIndex(index);
+    if (!recordset) {
+      if (!state.nativeIndexCaptured) {
+        console.warn('[ArchiBarthes] Impossible de restaurer : resultset initial non identifié.');
+        return false;
+      }
+      index.updateResultSet(state.nativeIndexOriginal);
+    } else {
+      index.updateResultSet(recordset, { q: query });
+    }
+    return true;
+  }
+  // Une seule recherche alimente les deux listes. Le léger délai (120 ms)
+  // reproduit le test console validé et laisse les événements natifs se terminer.
   function searchCrossed() {
     const version = ++state.requestVersion;
+    clearTimeout(state.searchTimer);
     const caption = $('#ab-fc-mode');
     const counter = $('#ab-fiches-controle .ab-fc-compteur');
     const active = selectedNames();
@@ -222,42 +270,50 @@
       state.ids = null;
       if (caption) caption.textContent = 'Toutes les fiches';
       renderTable();
-      return;
+    } else {
+      if (caption) caption.textContent = active.join(' ET ') + ' · recherche en cours…';
+      if (counter) counter.textContent = 'Recherche en cours…';
     }
-    if (caption) caption.textContent = active.join(' ET ') + ' · recherche en cours…';
-    if (counter) counter.textContent = 'Recherche en cours…';
-    const query = [{ t: '102' }];
-    for (const [name, config] of Object.entries(CRITERIA)) {
-      if (!selections[name]) continue;
-      query.push({
-        [`linked_to:${config.field}`]: [
-          { t: config.type },
-          { exists: selections[name] === 'sans' ? 'NULL' : '' }
-        ]
-      });
-    }
-    query.push({ sortby: 't' });
-    const api = window.hWin?.HAPI4?.RecordSearch;
-    if (!api?.doSearchWithCallback) {
-      if (caption) caption.textContent = 'API Heurist indisponible';
-      return;
-    }
-    api.doSearchWithCallback({
-      q: query, w: 'all', detail: 'ids', limit: 10000
-    }, rs => {
-      // Éviter qu'une ancienne réponse écrase un croisement plus récent.
+
+    state.searchTimer = setTimeout(() => {
       if (version !== state.requestVersion) return;
-      if (!rs) {
-        if (caption) caption.textContent = 'Erreur de recherche — réessayer';
-        if (counter) counter.textContent = 'Recherche indisponible';
+      if (!active.length) {
+        updateNativeIndex(null);
         return;
       }
-      state.ids = new Set(rs.getIds().map(String));
-      if (caption) caption.textContent = active.join(' ET ');
-      renderTable();
-      console.info('[ArchiBarthes] Croisement :', active.join(' ET '),
-        state.ids.size, 'fiches');
-    });
+      const query = [{ t: '102' }];
+      for (const [name, config] of Object.entries(CRITERIA)) {
+        if (!selections[name]) continue;
+        query.push({
+          [`linked_to:${config.field}`]: [
+            { t: config.type },
+            { exists: selections[name] === 'sans' ? 'NULL' : '' }
+          ]
+        });
+      }
+      query.push({ sortby: 't' });
+      const api = window.hWin?.HAPI4?.RecordSearch;
+      if (!api?.doSearchWithCallback) {
+        if (caption) caption.textContent = 'API Heurist indisponible';
+        return;
+      }
+      api.doSearchWithCallback({
+        q: query, w: 'all', detail: 'detail', limit: 10000
+      }, rs => {
+        if (version !== state.requestVersion) return;
+        if (!rs) {
+          if (caption) caption.textContent = 'Erreur de recherche — réessayer';
+          if (counter) counter.textContent = 'Recherche indisponible';
+          return;
+        }
+        state.ids = new Set(rs.getIds().map(String));
+        if (caption) caption.textContent = active.join(' ET ');
+        renderTable();
+        updateNativeIndex(rs, query);
+        console.info('[ArchiBarthes] Croisement :', active.join(' ET '),
+          state.ids.size, 'fiches');
+      });
+    }, 120);
   }
   function loadRecords() {
     const api=window.hWin?.HAPI4?.RecordSearch;
@@ -291,6 +347,8 @@
     observer.observe(widget,{childList:true,subtree:true});
     state.installed=true;
     state.observer=observer;
+    // Capturer l’index avant la première recherche croisée.
+    captureNativeIndex(nativeIndex());
     hideNative();
     if(!loadRecords()){
       let tries=0;
