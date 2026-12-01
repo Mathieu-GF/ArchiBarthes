@@ -463,7 +463,21 @@
   }
 
   function init() {
-    if (state.installed) return true;
+    if (state.installed && el('#ab-controle-perso')?.isConnected) return true;
+    // Le CMS peut reconstruire la page sans recharger le JavaScript.
+    // Une ancienne installation n'est plus valide lorsque ses éléments ont disparu.
+    if (state.installed) {
+      clearTimeout(state.searchTimer);
+      ++state.requestVersion; // invalider toute ancienne réponse asynchrone
+      state.installed = false;
+      state.nativeIndexCaptured = false;
+      state.nativeIndexOriginal = null;
+      state.completeRecordset = null;
+      state.items = [];
+      state.ids = null;
+      state.serie = 'toutes';
+      for (const key of Object.keys(selections)) selections[key] = null;
+    }
     // L'index doit exister pour une intégration stable, mais le widget facetté est optionnel.
     if (!nativeIndex()) return false;
     captureNativeIndex();
@@ -483,4 +497,23 @@
     let tries = 0;
     const timer = setInterval(() => { if (init() || ++tries >= 90) clearInterval(timer); }, 500);
   }
+
+  // Heurist navigue parfois entre pages sans recharger le document : les anciens
+  // éléments HTML disparaissent, alors que window.abControle5308V1 reste en mémoire.
+  // Cet observateur ne refait l'initialisation que lorsque la page 5309 revient.
+  let remountTimer = null;
+  state.observer = new MutationObserver(() => {
+    if (remountTimer !== null) return;
+    remountTimer = setTimeout(() => {
+      remountTimer = null;
+      if (state.installed && el('#ab-controle-perso')?.isConnected) return;
+      const currentPage = new URLSearchParams(location.search).get('pageid');
+      const pageMarker = el('#cms-content-2813');
+      if (currentPage && currentPage !== '5309') return;
+      if (!pageMarker && currentPage !== '5309') return;
+      if (!nativeIndex()) return;
+      init();
+    }, 120);
+  });
+  state.observer.observe(document.body, { childList: true, subtree: true });
 })();
