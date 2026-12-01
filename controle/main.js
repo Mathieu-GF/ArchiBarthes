@@ -7,7 +7,7 @@
   'use strict';
   if (window.abControle5308V1?.installed) return;
   const params = new URLSearchParams(location.search);
-  if (params.get('pageid') && params.get('pageid') !== '5308') return;
+  if (params.get('pageid') && params.get('pageid') !== '5309') return;
   const CONFIG = {
     rootFilter: 'Affichage fiche_fouille perso',
     groups: [
