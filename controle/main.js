@@ -6,9 +6,10 @@
  */
 (() => {
   'use strict';
-  if (window.abControle5308V1?.installed) return;
-  const pageid = new URLSearchParams(location.search).get('pageid');
-  if (pageid && pageid !== '5309') return;
+  // Une seule instance : son observateur pilote le démontage/remontage CMS.
+  if (window.abControle5308V1?.observer) return;
+  const initialPageId = new URLSearchParams(location.search).get('pageid');
+  if (initialPageId && initialPageId !== '5309') return;
 
   const FILTERS = {
     lieux: { field: '238', type: '12', label: 'lieux' },
@@ -24,10 +25,60 @@
     serie: 'toutes', active: null, requestVersion: 0,
     nativeIndexOriginal: null, nativeIndexCaptured: false,
     completeRecordset: null, searchTimer: null,
-    nativeButtons: new Map(), observer: null
+    nativeButtons: new Map(), observer: null, mountEpoch: 0
   };
   window.abControle5308V1 = state;
   const el = (selector, root = document) => root.querySelector(selector);
+
+  function isDashboardPage() {
+    const id = new URLSearchParams(location.search).get('pageid');
+    // Priorité ABSOLUE à l'URL courante : ne jamais se fier seulement
+    // à la présence d'un widget dont l'identifiant est réutilisé ailleurs.
+    if (id) return id === '5309';
+    return !!el('#cms-content-2813') && !!el('#cms-widget-12');
+  }
+
+  function applyPageStyles(active) {
+    // Ne pas produire de mutations DOM inutiles (notre propre observer les voit).
+    const body = document.body;
+    if (body && body.classList.contains('ab-dashboard-5309') !== !!active) {
+      body.classList.toggle('ab-dashboard-5309', !!active);
+    }
+    const css = el('#ab-controle-5309-css');
+    if (css) {
+      if (css.disabled !== !active) css.disabled = !active;
+      if (css.sheet && css.sheet.disabled !== !active) css.sheet.disabled = !active;
+    }
+    // Ancien CSS « facettes perso » injecté par le CMS local : ses règles
+    // génériques perturbent Personnes/Lieux après une navigation.
+    if (!active) {
+      const legacy = el('#ab-facettes-perso-final');
+      if (legacy) {
+        if (!legacy.disabled) legacy.disabled = true;
+        if (legacy.sheet && !legacy.sheet.disabled) legacy.sheet.disabled = true;
+      }
+    }
+  }
+
+  function teardownPage() {
+    if (state.installed) {
+      state.mountEpoch++;
+      state.requestVersion++;
+      clearTimeout(state.searchTimer);
+      state.installed = false;
+      state.nativeIndexCaptured = false;
+      state.nativeIndexOriginal = null;
+      state.completeRecordset = null;
+      state.items = [];
+      state.ids = null;
+      state.serie = 'toutes';
+      Object.keys(selections).forEach(key => { selections[key] = null; });
+    }
+    // Éléments créés par ce module seulement, jamais les widgets Heurist.
+    ['ab-controle-perso', 'ab-affinage', 'ab-fiches-controle']
+      .forEach(id => document.getElementById(id)?.remove());
+    applyPageStyles(false);
+  }
 
   function dateFormat(iso) {
     const m = String(iso || '').match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/);
@@ -98,11 +149,11 @@
     const s = document.createElement('style');
     s.id = 'ab-controle-5309-css';
     s.textContent = `
-      #ab-search-v6{display:none!important}
+      body.ab-dashboard-5309 #ab-search-v6{display:none!important}
       #ab-controle-perso,#ab-affinage,#ab-fiches-controle{box-sizing:border-box;max-width:1440px;width:calc(100% - 40px);margin-left:auto;margin-right:auto;font:13px Arial,sans-serif;color:#31485b}
       #ab-controle-perso{margin-top:14px;margin-bottom:7px}
       #ab-controle-perso .ab-control-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-      .ab-control-title,.ab-section-label{font-size:11px;letter-spacing:.045em;font-weight:700;color:#27638a}
+      body.ab-dashboard-5309 .ab-control-title,body.ab-dashboard-5309 .ab-section-label{font-size:11px;letter-spacing:.045em;font-weight:700;color:#27638a}
       #ab-controle-perso .ab-control-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
       #ab-controle-perso .ab-control-group{display:flex;align-items:center;gap:6px;min-width:0;justify-content:space-between}
       #ab-controle-perso .ab-control-name{font-weight:600;min-width:0}
@@ -148,8 +199,8 @@
       @media(max-width:700px){#ab-affinage .ab-affinage-grid{grid-template-columns:1fr;gap:12px}#ab-controle-perso .ab-control-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#ab-fiches-controle .ab-fc-entete{flex-wrap:wrap}#ab-fiches-controle .ab-fc-recherche{grid-template-columns:1fr}}
       @media(max-width:420px){#ab-controle-perso .ab-control-grid{grid-template-columns:1fr}}
       /* Lecture confortable : laisser toute la hauteur aux widgets natifs. */
-      #cms-group-11,#cms-widget-12,#cms-widget-2362{height:max(700px,80vh)!important;min-height:max(700px,80vh)!important;max-height:none!important}
-      @media(max-width:700px){#cms-group-11,#cms-widget-12,#cms-widget-2362{height:70vh!important;min-height:450px!important;max-height:none!important}}
+      body.ab-dashboard-5309 #cms-group-11,body.ab-dashboard-5309 #cms-widget-12,body.ab-dashboard-5309 #cms-widget-2362{height:max(700px,80vh)!important;min-height:max(700px,80vh)!important;max-height:none!important}
+      @media(max-width:700px){body.ab-dashboard-5309 #cms-group-11,body.ab-dashboard-5309 #cms-widget-12,body.ab-dashboard-5309 #cms-widget-2362{height:70vh!important;min-height:450px!important;max-height:none!important}}
     `;
     document.head.appendChild(s);
   }
@@ -457,6 +508,7 @@
   }
 
   function displaySelection(filtered, unrestricted, query) {
+    if (!isDashboardPage() || !state.installed) return;
     // Le tableau personnel conserve son corpus complet (1250 fiches lors des tests).
     state.ids = unrestricted ? null : new Set(filtered.map(f => f.id));
     renderTable();
@@ -481,6 +533,7 @@
   }
 
   function refresh() {
+    if (!isDashboardPage() || !state.installed) return;
     const version = ++state.requestVersion;
     clearTimeout(state.searchTimer);
     updateButtons();
@@ -504,7 +557,7 @@
     q.push({ sortby: 't' });
 
     state.searchTimer = setTimeout(() => {
-      if (version !== state.requestVersion) return;
+      if (version !== state.requestVersion || !isDashboardPage() || !state.installed) return;
       if (!active.length) {
         displaySelection(filterItems(null, interval), unrestricted, q);
         return;
@@ -512,7 +565,7 @@
       const api = window.hWin?.HAPI4?.RecordSearch;
       if (!api?.doSearchWithCallback) return console.warn('[ArchiBarthes] API Heurist indisponible');
       api.doSearchWithCallback({ q, w: 'all', detail: 'ids', limit: 10000 }, rs => {
-        if (version !== state.requestVersion) return;
+        if (version !== state.requestVersion || !isDashboardPage() || !state.installed) return;
         if (!rs) return console.warn('[ArchiBarthes] Recherche indisponible');
         const matching = new Set(rs.getIds().map(String));
         displaySelection(filterItems(matching, interval), false, q);
@@ -521,9 +574,12 @@
   }
 
   function loadRecords() {
+    if (!isDashboardPage() || !state.installed) return false;
+    const epoch = state.mountEpoch;
     const api = window.hWin?.HAPI4?.RecordSearch;
     if (!api?.doSearchWithCallback) return false;
     api.doSearchWithCallback({ q: [{ t: '102' }], w: 'all', detail: 'detail', limit: 10000 }, rs => {
+      if (!isDashboardPage() || !state.installed || epoch !== state.mountEpoch) return;
       if (!rs) return console.warn('[ArchiBarthes] Corpus indisponible');
       state.completeRecordset = rs;
       // Après suppression du widget à facettes, le resultset initial peut
@@ -539,6 +595,7 @@
       }
       const records = rs.getIds().map(id => ({ id: String(id), d: rs.getRecord(id)?.d || {} }));
       api.doSearchWithCallback({ q: [{ t: '102' }, { 'f:1087': 'non datée' }, { sortby: 't' }], w: 'all', detail: 'ids', limit: 10000 }, non => {
+        if (!isDashboardPage() || !state.installed || epoch !== state.mountEpoch) return;
         if (!non) return console.warn('[ArchiBarthes] Série « Non datée » indisponible');
         const undatedIds = new Set(non.getIds().map(String));
         state.items = records.map(r => {
@@ -558,57 +615,76 @@
   }
 
   function init() {
-    if (state.installed && el('#ab-controle-perso')?.isConnected) return true;
-    // Le CMS peut reconstruire la page sans recharger le JavaScript.
-    // Une ancienne installation n'est plus valide lorsque ses éléments ont disparu.
-    if (state.installed) {
-      clearTimeout(state.searchTimer);
-      ++state.requestVersion; // invalider toute ancienne réponse asynchrone
-      state.installed = false;
-      state.nativeIndexCaptured = false;
-      state.nativeIndexOriginal = null;
-      state.completeRecordset = null;
-      state.items = [];
-      state.ids = null;
-      state.serie = 'toutes';
-      for (const key of Object.keys(selections)) selections[key] = null;
+    if (!isDashboardPage()) { applyPageStyles(false); return false; }
+    if (state.installed && el('#ab-controle-perso')?.isConnected) {
+      applyPageStyles(true);
+      return true;
     }
-    // L'index doit exister pour une intégration stable, mais le widget facetté est optionnel.
-    if (!nativeIndex()) return false;
+    // Quand Heurist remplace le DOM : invalider l'ancienne instance et
+    // toutes les réponses API asynchrones avant de reconstruire les contrôles.
+    if (state.installed) teardownPage();
+    if (!isDashboardPage() || !nativeIndex()) return false;
+    state.mountEpoch++;
+    state.nativeIndexCaptured = false;
+    state.nativeIndexOriginal = null;
+    state.completeRecordset = null;
+    state.items = [];
+    state.ids = null;
+    state.serie = 'toutes';
+    Object.keys(selections).forEach(key => { selections[key] = null; });
+    ['ab-controle-perso', 'ab-affinage', 'ab-fiches-controle']
+      .forEach(id => document.getElementById(id)?.remove());
     captureNativeIndex();
     insertStyles();
-    if (!makeControls()) return false;
+    applyPageStyles(true);
+    if (!makeControls()) {
+      applyPageStyles(false);
+      return false;
+    }
     makeAffinage();
     makeTable();
     state.installed = true;
     if (!loadRecords()) {
       let attempts = 0;
-      const timer = setInterval(() => { if (loadRecords() || ++attempts > 40) clearInterval(timer); }, 500);
+      const epoch = state.mountEpoch;
+      const timer = setInterval(() => {
+        if (!isDashboardPage() || !state.installed || epoch !== state.mountEpoch ||
+            loadRecords() || ++attempts > 40) clearInterval(timer);
+      }, 500);
     }
-    console.info('[ArchiBarthes] Tableau de bord 5309 chargé — 5 critères, lecture agrandie.');
+    console.info('[ArchiBarthes] Tableau de bord 5309 isolé et chargé.');
     return true;
   }
-  if (!init()) {
-    let tries = 0;
-    const timer = setInterval(() => { if (init() || ++tries >= 90) clearInterval(timer); }, 500);
+
+  // Heurist réutilise le document lors des navigations. Le module reste
+  // vivant, mais il n'agit JAMAIS hors de la page 5309.
+  let remountTimer = null;
+  function syncPage() {
+    if (!isDashboardPage()) {
+      // À la première mutation hors page, le CSS et le module sont neutralisés.
+      if (state.installed || document.body.classList.contains('ab-dashboard-5309')) {
+        teardownPage();
+      } else {
+        applyPageStyles(false);
+      }
+      return;
+    }
+    // Ne jamais déclencher une nouvelle instance si les contrôles sont intacts.
+    if (state.installed && el('#ab-controle-perso')?.isConnected) {
+      applyPageStyles(true);
+      return;
+    }
+    init();
   }
 
-  // Heurist navigue parfois entre pages sans recharger le document : les anciens
-  // éléments HTML disparaissent, alors que window.abControle5308V1 reste en mémoire.
-  // Cet observateur ne refait l'initialisation que lorsque la page 5309 revient.
-  let remountTimer = null;
   state.observer = new MutationObserver(() => {
     if (remountTimer !== null) return;
     remountTimer = setTimeout(() => {
       remountTimer = null;
-      if (state.installed && el('#ab-controle-perso')?.isConnected) return;
-      const currentPage = new URLSearchParams(location.search).get('pageid');
-      const pageMarker = el('#cms-content-2813');
-      if (currentPage && currentPage !== '5309') return;
-      if (!pageMarker && currentPage !== '5309') return;
-      if (!nativeIndex()) return;
-      init();
-    }, 120);
+      syncPage();
+    }, 100);
   });
   state.observer.observe(document.body, { childList: true, subtree: true });
+  // Au démarrage, ne pas s'accrocher à un widget Heurist partagé.
+  syncPage();
 })();
