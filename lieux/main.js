@@ -1,4 +1,4 @@
-/* ARCHIBARTHES — ATLAS V2.9.3 / RECONNEXION CMS 03-12-2026
+/* ARCHIBARTHES — ATLAS V2.9.3 / RECONNEXION CMS - ATTENTE INITIALE RETABLIE
    Ne touche PAS à abAtlasSync (V3) ni à abAtlasLecture (V2.4).
    SEARCHTREE = #hl-21 ; facettes = #hl-21_search_faceted
    Trois recherches sauvegardées à facettes construites sur LIEU : 82 / 87 / 89.
@@ -445,7 +445,7 @@ const territoireInitial = ['paris', 'france', 'monde'].includes(destination)
 const tentative = () => {
   if (!state.actif) return;
   if (widget()?.doSearchByID) changerTerritoire(territoireInitial);
-  else if (document.querySelector('#hl-21')) setTimeout(tentative, 350);
+  else setTimeout(tentative, 350); // Conserver l'attente native initiale : widget Heurist asynchrone
 };
 tentative();
     state.detruire=()=>{
