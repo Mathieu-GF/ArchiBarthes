@@ -419,9 +419,28 @@
     window.addEventListener('scroll',onMove,true);
     state.handlers=[()=>document.removeEventListener('mousedown',onOut),
       ()=>window.removeEventListener('resize',onMove),()=>window.removeEventListener('scroll',onMove,true)];
-    state.observer=new MutationObserver(actualiser);
-   state.observer.observe(document.querySelector('#hl-21')||document.body,
-  {subtree:true,childList:true,characterData:true});
+    // Heurist remplace parfois le SEARCHTREE lors d'une navigation CMS.
+    // Observer une racine stable, mais ne travailler que si l'Atlas est présent
+    // et si son champ natif existe. Un SEUL observateur, aucun nouveau timer.
+    state.observer=new MutationObserver(mutations => {
+      if (!state.actif) return;
+      const racine=document.querySelector('#hl-21');
+      const facettes=racine?.querySelector('#hl-21_search_faceted');
+      const champ=facettes?.querySelector('fieldset.fieldset_search .input-div input');
+      if (!racine || !facettes || !champ) return;
+
+      const perime=state.racine!==racine ||
+        !state.nav?.isConnected || !state.input?.isConnected || state.input!==champ;
+      const mutationAtlas=mutations.some(m => racine.contains(m.target) ||
+        [...m.addedNodes].some(n => n===racine ||
+          (n.nodeType===1 && n.contains(racine))));
+      if (!perime && !mutationAtlas) return;
+
+      state.racine=racine;
+      actualiser(); // réutilise installerMenu et connecterInput ; aucune recherche lancée
+    });
+    state.observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+    state.racine=document.querySelector('#hl-21');
     actualiser();
     /* Accès direct depuis les sous-menus de l'accueil */
 const params = new URLSearchParams(window.location.search);
