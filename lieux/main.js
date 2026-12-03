@@ -1,4 +1,4 @@
-/* ARCHIBARTHES — ATLAS V2.9.3 / CONSOLIDATION TEST CONSOLE 30-11-2026
+/* ARCHIBARTHES — ATLAS V2.9.3 / RECONNEXION CMS 03-12-2026
    Ne touche PAS à abAtlasSync (V3) ni à abAtlasLecture (V2.4).
    SEARCHTREE = #hl-21 ; facettes = #hl-21_search_faceted
    Trois recherches sauvegardées à facettes construites sur LIEU : 82 / 87 / 89.
@@ -185,7 +185,7 @@
         min-height:300px!important;
         overflow:visible!important;
       }
-      #hl-22 {height:630px!important;min-height:0!important;}
+      #hl-20 #hl-22 {height:630px!important;min-height:0!important;}
       /* ===============================================================
          ACQUIS validé le 30/11/2026 : grille à 3 colonnes, après test
          France > Pays étrangers > Paris ; priorité sur ancien CSS Atlas.
@@ -419,9 +419,21 @@
     window.addEventListener('scroll',onMove,true);
     state.handlers=[()=>document.removeEventListener('mousedown',onOut),
       ()=>window.removeEventListener('resize',onMove),()=>window.removeEventListener('scroll',onMove,true)];
-    state.observer=new MutationObserver(actualiser);
-    state.observer.observe(document.querySelector('#hl-21')||document.body,
-      {subtree:true,childList:true,characterData:true});
+    // Navigation CMS : Heurist remplace #hl-21 sans recharger ce script.
+    // Observer le document persistant, mais ne travailler que si l'Atlas est présent.
+    // Le même module reconnecte alors les onglets et le champ NATIF recréé.
+    state.observer=new MutationObserver(mutations => {
+      if (!state.actif) return;
+      const current = document.querySelector('#hl-21');
+      if (!current) return; // autre page du CMS : aucun effet
+      const renouvellement = !state.nav?.isConnected || !state.input?.isConnected;
+      const changementFacettes = mutations.some(m => {
+        const cible = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+        return cible?.id === 'hl-21' || !!cible?.closest?.('#hl-21');
+      });
+      if (renouvellement || changementFacettes) actualiser();
+    });
+    state.observer.observe(document.body, {subtree:true,childList:true});
     actualiser();
     /* Accès direct depuis les sous-menus de l'accueil */
 const params = new URLSearchParams(window.location.search);
@@ -431,8 +443,9 @@ const territoireInitial = ['paris', 'france', 'monde'].includes(destination)
   : 'paris';
 
 const tentative = () => {
+  if (!state.actif) return;
   if (widget()?.doSearchByID) changerTerritoire(territoireInitial);
-  else setTimeout(tentative, 350);
+  else if (document.querySelector('#hl-21')) setTimeout(tentative, 350);
 };
 tentative();
     state.detruire=()=>{
@@ -461,14 +474,15 @@ tentative();
 
   window.abAtlasSync?.stop?.();
 
-  const index = document.getElementById("hl-23");
+  let index = document.getElementById("hl-23");
   if (!index) {
     console.warn("Atlas : index introuvable.");
     return;
   }
 
+  // Réattacher la synchronisation au RESULTLIST reconstruit par le CMS.
   const selection = () =>
-    index.querySelector(".recordDiv.selected");
+    index?.querySelector(".recordDiv.selected");
 
   const identifiant = ligne =>
     ligne?.getAttribute("recid") || null;
@@ -500,7 +514,17 @@ tentative();
   // 2. Sélection depuis la carte :
   // ouverture du Smarty après stabilisation.
   intervalle = setInterval(() => {
-    if (verrou) return;
+    const courant = document.getElementById('hl-23');
+    if (courant !== index) {
+      index?.removeEventListener('click', clicIndex, true);
+      index = courant;
+      index?.addEventListener('click', clicIndex, true);
+      dernierId = identifiant(selection());
+      candidat = null;
+      suspensionIndex = 0;
+      verrou = false;
+    }
+    if (!index || verrou) return;
 
     const ligne = selection();
     const id = identifiant(ligne);
@@ -551,7 +575,7 @@ tentative();
   function stop() {
     clearInterval(intervalle);
     clearTimeout(delaiVerrou);
-    index.removeEventListener("click", clicIndex, true);
+    index?.removeEventListener("click", clicIndex, true);
     delete window.abAtlasSync;
     console.info("Atlas : synchronisation désactivée.");
   }
@@ -589,7 +613,7 @@ tentative();
   'use strict';
   window.abAtlasLecture?.stop?.();
 
-  const index = document.getElementById('hl-23');
+  let index = document.getElementById('hl-23');
   if (!index) return console.warn('Atlas : RESULTLIST #hl-23 introuvable.');
 
   document.getElementById('ab-atlas-lecture-unifiee-css')?.remove();
@@ -1011,7 +1035,16 @@ tentative();
   document.addEventListener('keydown', onKey, true);
 
   function bindFrame() {
-    const iframe = index.querySelector('iframe');
+    const courant = document.getElementById('hl-23');
+    if (courant !== index) {
+      // Même lecteur, nouveau RESULTLIST : libérer l'ancien document iframe.
+      fermer();
+      iframeDoc?.removeEventListener('click', clickSource, true);
+      cssIframe?.remove(); cssIframe = null;
+      iframeDoc = null;
+      index = courant;
+    }
+    const iframe = index?.querySelector('iframe');
     let doc;
     try { doc = iframe?.contentDocument; } catch (_) { doc = null; }
     const context = doc?.querySelector('.ab-atlas-notice__title')?.textContent.trim() || '';
@@ -1076,8 +1109,7 @@ tentative();
   window.abAtlasCroix?.stop?.();
   window.abAtlasCroixTest?.stop?.();
 
-  const racine = document.querySelector('#hl-21');
-  if (!racine) {
+  if (!document.querySelector('#hl-21')) {
     console.warn('Atlas : SEARCHTREE introuvable ; croix non installée.');
     return;
   }
@@ -1086,7 +1118,7 @@ tentative();
   let programme = false;
 
   function connecter() {
-    const champ = racine.querySelector(
+    const champ = document.querySelector(
       '#hl-21_search_faceted .fieldset_search .input-div input'
     );
     if (champ === champActuel && champ?.parentElement
@@ -1147,15 +1179,21 @@ tentative();
     };
   }
 
-  const observer = new MutationObserver(() => {
-    if (programme) return;
+  const observer = new MutationObserver(mutations => {
+    if (programme || !document.querySelector('#hl-21')) return;
+    const perdu = !champActuel?.isConnected;
+    const change = mutations.some(m => {
+      const cible = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      return cible?.id === 'hl-21' || !!cible?.closest?.('#hl-21');
+    });
+    if (!perdu && !change) return;
     programme = true;
     requestAnimationFrame(() => {
       programme = false;
       connecter();
     });
   });
-  observer.observe(racine, { childList: true, subtree: true });
+  observer.observe(document.body, { childList: true, subtree: true });
   connecter();
 
   window.abAtlasCroix = {
