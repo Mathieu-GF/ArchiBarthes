@@ -420,8 +420,8 @@
     state.handlers=[()=>document.removeEventListener('mousedown',onOut),
       ()=>window.removeEventListener('resize',onMove),()=>window.removeEventListener('scroll',onMove,true)];
     state.observer=new MutationObserver(actualiser);
-    state.observer.observe(document.querySelector('#hl-21')||document.body,
-      {subtree:true,childList:true,characterData:true});
+    state.observer.observe(document.body,
+  {subtree:true,childList:true});
     actualiser();
     /* Accès direct depuis les sous-menus de l'accueil */
 const params = new URLSearchParams(window.location.search);
