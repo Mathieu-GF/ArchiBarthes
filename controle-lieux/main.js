@@ -359,3 +359,31 @@
   sync();
 })();
 
+/* AB — Correction navigation édition / filtres non facettés */
+(() => {
+  const ui = (window.hWin || window).HEURIST4?.ui;
+
+  if (!ui || typeof ui.openRecordEdit !== "function") return;
+  if (ui.abNavigationFixInstalled) return;
+
+  const original = ui.openRecordEdit;
+
+  ui.openRecordEdit = function (id, rs, ...rest) {
+    if (rs && typeof rs.getOrder === "function") {
+      const order = rs.getOrder();
+
+      if (Array.isArray(order)) {
+        for (let i = 0; i < order.length; i++) {
+          if (typeof order[i] === "string" &&
+              /^\d+$/.test(order[i])) {
+            order[i] = Number(order[i]);
+          }
+        }
+      }
+    }
+
+    return original.call(this, id, rs, ...rest);
+  };
+
+  ui.abNavigationFixInstalled = true;
+})();
