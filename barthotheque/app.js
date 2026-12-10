@@ -20,18 +20,23 @@ function closePlayer(){$('player').replaceChildren();$('playerWrap').hidden=true
 function video(id){if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;const frame=document.createElement('iframe');frame.src=`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`;frame.title='Extrait vidéo';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';frame.allowFullscreen=true;$('player').replaceChildren(frame);$('playerWrap').hidden=false}
 function openDetail(d,trigger){current=d;lastFocus=trigger;closePlayer();$('hero').replaceChildren(makeArt(d,false));$('detailTitle').textContent=d.title;$('detailMeta').textContent=[creator(d.creator),d.year].filter(Boolean).join(' · ');$('description').innerHTML=sanitizeDescription(d.description);$('description').hidden=!d.description;const btns=$('videoButtons');btns.replaceChildren();for(const [i,id] of (d.videoIds||[]).entries()){const btn=document.createElement('button');btn.type='button';btn.textContent=i?'▶ Autre extrait':'▶ Voir un extrait';btn.onclick=()=>video(id);btns.append(btn)}$('filmSection').hidden=!(d.videoIds||[]).length;$('recordid').textContent=`Enregistrement Heurist n° ${d.id}`;$('overlay').hidden=false;document.body.style.overflow='hidden';$('close').focus();renderLinked(d)}
 function closeDetail(){if($('overlay').hidden)return;closePlayer();$('overlay').hidden=true;document.body.style.overflow='';current=null;if(lastFocus?.isConnected)lastFocus.focus()}
-function normalizedLinked(raw,id){if(!raw)return[];
- // Format d'export complémentaire : {"3374": [{"title":"...","summary":"..."},...]}
- if(!Array.isArray(raw))return Array.isArray(raw[id])?raw[id]:[];
- // Export Heurist complet de fiches : cherche une référence à l'ID dans les champs pointeurs.
- return raw.filter(r=>(r.details||[]).some(dt=>{const v=dt.value;return(v&&typeof v==='object'&&String(v.id)===String(id))||(Array.isArray(v)&&v.some(x=>x&&String(x.id)===String(id)))})).map(r=>({title:r.rec_Title||'Fiche sans titre',summary:(r.details||[]).find(x=>x.dty_ID===4)?.value||'',id:r.rec_ID}));}
-async function renderLinked(d){const el=$('linked');el.replaceChildren();const rows=normalizedLinked(linkedRecords,d.id);if(rows.length){for(const r of rows){const row=document.createElement('div');row.className='linkedrow';const strong=document.createElement('strong');strong.textContent=r.title||r.rec_Title||'Fiche';row.append(strong);if(r.summary){const p=document.createElement('p');const temp=document.createElement('div');temp.innerHTML=sanitizeDescription(r.summary);p.textContent=temp.textContent.slice(0,450);row.append(p)}el.append(row)}return}
- const p=document.createElement('p');p.className='annotation';p.textContent='Les relations ne figurent pas dans l’export des films. Un export des fiches liées ou une réponse de l’API Heurist est nécessaire pour les afficher ici.';el.append(p);
- // Requête formelle documentée par Heurist : {"linkedto":"ID"}. L'URL de l'API n'est pas encore confirmée.
+function normalizedLinked(raw,id){
+ if(!raw)return null; // Pas de fichier de synchronisation.
+ const collection=raw.records||raw;
+ return Array.isArray(collection[String(id)])?collection[String(id)]:[];
+}
+function renderLinked(d){
+ const el=$('linked');el.replaceChildren();const rows=normalizedLinked(linkedRecords,d.id);
+ if(rows===null){const p=document.createElement('p');p.className='annotation';p.textContent='Les fiches liées ne sont pas encore synchronisées. Le mur et les extraits restent disponibles.';el.append(p);return}
+ if(!rows.length){const p=document.createElement('p');p.className='annotation';p.textContent='Aucune fiche du Grand Fichier associée à ce film dans le dernier export.';el.append(p);return}
+ const count=document.createElement('p');count.className='linkedCount';count.textContent=rows.length+' fiche'+(rows.length>1?'s':'')+' associée'+(rows.length>1?'s':'');el.append(count);
+ for(const r of rows){const row=document.createElement('details');row.className='linkedrow';const summary=document.createElement('summary');summary.textContent=r.title||'Fiche';row.append(summary);
+ if(r.summary){const body=document.createElement('div');body.className='linkedText';body.innerHTML=sanitizeDescription(r.summary);row.append(body)}
+ const link=document.createElement('a');link.className='linkedSource';link.href=`https://heurist.huma-num.fr/heurist/?db=${encodeURIComponent(DB)}&recID=${encodeURIComponent(r.id)}`;link.textContent='Consulter la fiche originale dans Heurist ↗';link.target='_blank';link.rel='noopener noreferrer';row.append(link);el.append(row)}
 }
 function initKeys(){document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();if(e.key==='Tab'&&!$('overlay').hidden){const focusables=[...$('overlay').querySelectorAll('button:not([disabled]),a[href],iframe')].filter(el=>el.offsetParent!==null);if(!focusables.length)return;const first=focusables[0],last=focusables.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});$('close').onclick=closeDetail;document.querySelector('[data-close]').onclick=closeDetail;$('search').addEventListener('input',render);document.querySelectorAll('.filter:not(:disabled)').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filter').forEach(f=>f.classList.toggle('active',f===b));render()})}
 async function init(){initKeys();try{const u=new URL(location.href);const feed=u.searchParams.get('data')||'films.json';if(!(/^[\w./-]+\.json$/.test(feed))||feed.includes('..'))throw Error('Adresse de données non autorisée');let json;const inline=$('films-inline');if(location.protocol==='file:' && inline){json=JSON.parse(inline.textContent)}else{try{const r=await fetch(feed);if(!r.ok)throw Error('HTTP '+r.status);json=await r.json()}catch(error){if(!inline)throw error;json=JSON.parse(inline.textContent)}}records=(json.records||[]).map(d=>({...d,type:d.type||'film'}));
  // Fichier facultatif ajouté ultérieurement, sans toucher au design.
- try{const rr=await fetch('fiches-liees.json');if(rr.ok){const x=await rr.json();linkedRecords=x.heurist?.records||x.records||x}}catch(e){}
+ try{const rr=await fetch('fiches-liees.json');if(rr.ok){const x=await rr.json();linkedRecords=x.records||x}}catch(e){}
  render()}catch(e){$('status').textContent='Impossible de charger les données des films. ('+e.message+')'}}
 init();
