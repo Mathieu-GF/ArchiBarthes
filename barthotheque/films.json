@@ -1,0 +1,125 @@
+{
+  "updated": "2026-12-10",
+  "source": "Export_GrandFichier_RB_20261210075903.json",
+  "records": [
+    {
+      "id": "3374",
+      "type": "film",
+      "title": "J'ai rien dessous",
+      "creator": "Grégory, Gérard",
+      "year": 1979,
+      "description": "",
+      "imageId": "1ca718a1f124356685a348bc9c25d78af596ba5b",
+      "videoIds": []
+    },
+    {
+      "id": "3367",
+      "type": "film",
+      "title": "Le charme discret de la bourgeoisie",
+      "creator": "Buñuel, Luis",
+      "year": 1972,
+      "description": "",
+      "imageId": "4b8629466daa48066af9bc124950bfce944e0587",
+      "videoIds": [
+        "sbL9NbKPiJQ",
+        "i02xXf190sA"
+      ]
+    },
+    {
+      "id": "3369",
+      "type": "film",
+      "title": "Le pull over rouge",
+      "creator": "Drach, Michel",
+      "year": 1979,
+      "description": "<p>film de Michel Drach, adapté du livre de Gilles Perrault (<em>Le Pull-over rouge</em>, Ramsay, 1978) , consacré à l’enlèvement et à l’assassinat de Maria Dolorès Rambla, âgée de 8 ans au moment des faits. Christian Ranucci, jugé coupable après être passé aux aveux, a été guillotiné suite à sa condamnation par les assises des Bouches-du-Rhône en 1976. La thèse du livre se fonde sur une erreur judiciaire en exploitant notamment la présence d’un  mystérieux pull-over rouge, retrouvé à proximité du corps de la fillette et n’appartenant pas à Ranucci. L’affaire est restée célèbre dans la mémoire judiciaire puisqu’en instillant le doute sur la culpabilité de Ranucci (avant dernier exécuté en France) elle prépara le terrain de l’abolition de la peine de mort. Avant sa sortie, les époux Rambla ont demandé la saisie du film en faisant valoir une atteinte intolérable à leur vie privée une exploitation commerciale d’un drame humain. Leur demande a été rejetée mais certaines villes, par des arrêtés municipaux, n’ont pas voulu projeter le film.</p>",
+      "imageId": "74825b278401c35ea59bf7a7725ddf72bb52aa2f",
+      "videoIds": [
+        "lw-iPSsepSk",
+        "sCrf5-29e1w"
+      ]
+    },
+    {
+      "id": "3468",
+      "type": "film",
+      "title": "Le Roi des Rois",
+      "creator": "Ray, Nicholas",
+      "year": 1961,
+      "description": "",
+      "imageId": "43024d75984c23d7255cec85bc06cfb46122c9d6",
+      "videoIds": [
+        "05gWXzczh-4"
+      ]
+    },
+    {
+      "id": "3359",
+      "type": "film",
+      "title": "Le voleur de bicyclette",
+      "creator": "De Sica, Vittorio",
+      "year": 1949,
+      "description": "",
+      "imageId": "3cdf6342d90a551d258c0cd93cbd6349ecc59a25",
+      "videoIds": [
+        "UcKOuJwWXks"
+      ]
+    },
+    {
+      "id": "4960",
+      "type": "film",
+      "title": "Les Sœurs Brontë",
+      "creator": "Téchiné, André",
+      "year": 1979,
+      "description": "",
+      "imageId": "a54b0f25fb52f4adf2697079b5b64c8472cdf1e9",
+      "videoIds": [
+        "IWFscFecTa0"
+      ]
+    },
+    {
+      "id": "1606",
+      "type": "film",
+      "title": "Macadam Cowboy",
+      "creator": "Schlesinger, John",
+      "year": 1969,
+      "description": "",
+      "imageId": "c52ef486a8ac3596794a53e8c4d0a9cf9061c18d",
+      "videoIds": [
+        "vS2IdfBkkj0",
+        "X833gyKD6cY"
+      ]
+    },
+    {
+      "id": "3366",
+      "type": "film",
+      "title": "Numéro deux",
+      "creator": "Godard, Jean-Luc",
+      "year": 1975,
+      "description": "",
+      "imageId": "dabee7116071dab867e3027406718ac0672d9636",
+      "videoIds": [
+        "I8D-_S8D-K0"
+      ]
+    },
+    {
+      "id": "3371",
+      "type": "film",
+      "title": "Quelque part en Europe",
+      "creator": "Von Radványi, Géza",
+      "year": 1948,
+      "description": "",
+      "imageId": "8df5dfabb4f9d8caa8cb6aafa8a956183cd60667",
+      "videoIds": [
+        "kFhzXkPfUYo"
+      ]
+    },
+    {
+      "id": "4961",
+      "type": "film",
+      "title": "Souvenirs d'en France",
+      "creator": "Téchiné, André",
+      "year": 1975,
+      "description": "",
+      "imageId": "83e724d05c6704dc49e9c68b6b11cbc2a08b8939",
+      "videoIds": []
+    }
+  ]
+}

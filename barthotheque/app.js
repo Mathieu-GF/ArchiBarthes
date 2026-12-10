@@ -1,0 +1,37 @@
+/* BARTHOTHÈQUE V1 : interface autonome. Les données proviennent de films.json,
+   export Heurist du 10/12/2026. Aucune modification du CMS ou de la base. */
+'use strict';
+const DB='GrandFichier_RB';
+const HEURIST='https://heurist.huma-num.fr/heurist/';
+const $=id=>document.getElementById(id);
+let records=[];let current=null;let lastFocus=null;let linkedRecords=null;
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const imageURL=d=>d.imageId?`${HEURIST}?db=${encodeURIComponent(DB)}&file=${encodeURIComponent(d.imageId)}`:null;
+const thumbURL=d=>d.imageId?`${HEURIST}?db=${encodeURIComponent(DB)}&offer_download=1&thumb=${encodeURIComponent(d.imageId)}`:null;
+const creator=s=>s.includes(',')?s.split(',').map(p=>p.trim()).reverse().join(' '):s;
+function makeArt(d,lazy=true){let wrap=document.createElement('div');wrap.className='art';if(!d.imageId)return fallback(d,wrap);
+ const img=document.createElement('img');img.alt='Affiche de '+d.title;img.loading=lazy?'lazy':'eager';img.decoding='async';let tried=false;
+ img.onerror=()=>{if(!tried){tried=true;img.src=thumbURL(d)}else{wrap.replaceChildren();fallback(d,wrap)}};img.src=imageURL(d);wrap.append(img);return wrap}
+function fallback(d,wrap){const p=document.createElement('div');p.className='fallback';const mark=document.createElement('b');mark.textContent='✳';const title=document.createElement('span');title.textContent=d.title;p.append(mark,title);wrap.append(p);return wrap}
+function makeCard(d){const b=document.createElement('button');b.type='button';b.className='item';b.append(makeArt(d));const title=document.createElement('div');title.className='title';title.textContent=d.title;const m=document.createElement('div');m.className='metadata';m.textContent=[creator(d.creator),d.year].filter(Boolean).join(' · ');b.append(title,m);b.onclick=()=>openDetail(d,b);return b}
+function render(){const q=norm($('search').value.trim());const list=records.filter(d=>norm([d.title,d.creator,d.year].join(' ')).includes(q));$('wall').replaceChildren(...list.map(makeCard));$('count').textContent=`${list.length} / ${records.length}`;$('status').textContent=list.length?'':'Aucune référence ne correspond à la recherche.'}
+function sanitizeDescription(html){const doc=new DOMParser().parseFromString(html||'','text/html');doc.querySelectorAll('script,style,iframe,object,form,svg,link').forEach(e=>e.remove());for(const el of doc.body.querySelectorAll('*')){for(const a of [...el.attributes])if(a.name.startsWith('on')||['style','src','href','srcdoc'].includes(a.name))el.removeAttribute(a.name)}return doc.body.innerHTML}
+function closePlayer(){$('player').replaceChildren();$('playerWrap').hidden=true}
+function video(id){if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;const frame=document.createElement('iframe');frame.src=`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`;frame.title='Extrait vidéo';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';frame.allowFullscreen=true;$('player').replaceChildren(frame);$('playerWrap').hidden=false}
+function openDetail(d,trigger){current=d;lastFocus=trigger;closePlayer();$('hero').replaceChildren(makeArt(d,false));$('detailTitle').textContent=d.title;$('detailMeta').textContent=[creator(d.creator),d.year].filter(Boolean).join(' · ');$('description').innerHTML=sanitizeDescription(d.description);$('description').hidden=!d.description;const btns=$('videoButtons');btns.replaceChildren();for(const [i,id] of (d.videoIds||[]).entries()){const btn=document.createElement('button');btn.type='button';btn.textContent=i?'▶ Autre extrait':'▶ Voir un extrait';btn.onclick=()=>video(id);btns.append(btn)}$('filmSection').hidden=!(d.videoIds||[]).length;$('recordid').textContent=`Enregistrement Heurist n° ${d.id}`;$('overlay').hidden=false;document.body.style.overflow='hidden';$('close').focus();renderLinked(d)}
+function closeDetail(){if($('overlay').hidden)return;closePlayer();$('overlay').hidden=true;document.body.style.overflow='';current=null;if(lastFocus?.isConnected)lastFocus.focus()}
+function normalizedLinked(raw,id){if(!raw)return[];
+ // Format d'export complémentaire : {"3374": [{"title":"...","summary":"..."},...]}
+ if(!Array.isArray(raw))return Array.isArray(raw[id])?raw[id]:[];
+ // Export Heurist complet de fiches : cherche une référence à l'ID dans les champs pointeurs.
+ return raw.filter(r=>(r.details||[]).some(dt=>{const v=dt.value;return(v&&typeof v==='object'&&String(v.id)===String(id))||(Array.isArray(v)&&v.some(x=>x&&String(x.id)===String(id)))})).map(r=>({title:r.rec_Title||'Fiche sans titre',summary:(r.details||[]).find(x=>x.dty_ID===4)?.value||'',id:r.rec_ID}));}
+async function renderLinked(d){const el=$('linked');el.replaceChildren();const rows=normalizedLinked(linkedRecords,d.id);if(rows.length){for(const r of rows){const row=document.createElement('div');row.className='linkedrow';const strong=document.createElement('strong');strong.textContent=r.title||r.rec_Title||'Fiche';row.append(strong);if(r.summary){const p=document.createElement('p');const temp=document.createElement('div');temp.innerHTML=sanitizeDescription(r.summary);p.textContent=temp.textContent.slice(0,450);row.append(p)}el.append(row)}return}
+ const p=document.createElement('p');p.className='annotation';p.textContent='Les relations ne figurent pas dans l’export des films. Un export des fiches liées ou une réponse de l’API Heurist est nécessaire pour les afficher ici.';el.append(p);
+ // Requête formelle documentée par Heurist : {"linkedto":"ID"}. L'URL de l'API n'est pas encore confirmée.
+}
+function initKeys(){document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();if(e.key==='Tab'&&!$('overlay').hidden){const focusables=[...$('overlay').querySelectorAll('button:not([disabled]),a[href],iframe')].filter(el=>el.offsetParent!==null);if(!focusables.length)return;const first=focusables[0],last=focusables.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});$('close').onclick=closeDetail;document.querySelector('[data-close]').onclick=closeDetail;$('search').addEventListener('input',render);document.querySelectorAll('.filter:not(:disabled)').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filter').forEach(f=>f.classList.toggle('active',f===b));render()})}
+async function init(){initKeys();try{const u=new URL(location.href);const feed=u.searchParams.get('data')||'films.json';if(!(/^[\w./-]+\.json$/.test(feed))||feed.includes('..'))throw Error('Adresse de données non autorisée');let json;const inline=$('films-inline');if(location.protocol==='file:' && inline){json=JSON.parse(inline.textContent)}else{try{const r=await fetch(feed);if(!r.ok)throw Error('HTTP '+r.status);json=await r.json()}catch(error){if(!inline)throw error;json=JSON.parse(inline.textContent)}}records=(json.records||[]).map(d=>({...d,type:d.type||'film'}));
+ // Fichier facultatif ajouté ultérieurement, sans toucher au design.
+ try{const rr=await fetch('fiches-liees.json');if(rr.ok){const x=await rr.json();linkedRecords=x.heurist?.records||x.records||x}}catch(e){}
+ render()}catch(e){$('status').textContent='Impossible de charger les données des films. ('+e.message+')'}}
+init();
