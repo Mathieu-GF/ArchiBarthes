@@ -40,8 +40,12 @@ jobs:
               print('Content-Type :', resp.headers.get('Content-Type'))
 
           root = ET.fromstring(raw)
-          records = root.findall('./record')
-          print('Nombre de fiches :', len(records))
+          records = [
+    element for element in root.iter()
+    if element.tag.split('}')[-1] == 'record'
+]
+print('Racine XML :', root.tag)
+print('Nombre de fiches :', len(records))
 
           for rec in records[:10]:
               print('Fiche', rec.findtext('id'), ':',
