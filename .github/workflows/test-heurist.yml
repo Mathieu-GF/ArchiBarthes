@@ -1,0 +1,69 @@
+name: Test de connexion Heurist (lecture seule)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Tester les requetes Heurist depuis GitHub
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import urllib.parse
+          import urllib.request
+          import urllib.error
+          import socket
+
+          base = 'https://heurist.huma-num.fr/heurist/hserv/controller/record/RecordSearch.php'
+          queries = [
+              ('JSON', json.dumps([{'linkedto': '3367'}], separators=(',', ':'))),
+              ('simple', 'linkedto:3367'),
+          ]
+
+          for label, query in queries:
+              print('\n=== Test ' + label + ' ===', flush=True)
+              params = {'db':'GrandFichier_RB', 'q':query, 'w':'all', 'detail':'detail'}
+              url = base + '?' + urllib.parse.urlencode(params)
+              request = urllib.request.Request(url, headers={
+                  'User-Agent': 'ArchiBarthes-GitHub-Diagnostic/1.0',
+                  'Accept': 'application/json',
+              })
+              try:
+                  with urllib.request.urlopen(request, timeout=15) as response:
+                      body = response.read(500000)
+                      print('HTTP :', response.status)
+                      print('Content-Type :', response.headers.get('Content-Type', 'inconnu'))
+                      print('Octets recus :', len(body))
+                      try:
+                          data = json.loads(body)
+                          print('JSON valide : oui')
+                          print('Type de reponse :', type(data).__name__)
+                          if isinstance(data, dict):
+                              print('Cles racine :', ', '.join(list(data.keys())[:15]))
+                              for key in ('status', 'message', 'error'):
+                                  if key in data: print(key + ' :', str(data[key])[:220])
+                              for key in ('records', 'data', 'results'):
+                                  val = data.get(key)
+                                  if isinstance(val, list): print(key + ' :', len(val), 'elements')
+                          elif isinstance(data, list):
+                              print('Elements :', len(data))
+                      except (ValueError, UnicodeDecodeError):
+                          print('JSON valide : non')
+                          print('Debut de la reponse :', body[:250].decode('utf-8', errors='replace').replace('\n', ' '))
+              except urllib.error.HTTPError as error:
+                  print('HTTP :', error.code)
+                  print('Erreur serveur :', error.reason)
+                  print('Debut de la reponse :', error.read(250).decode('utf-8', errors='replace').replace('\n', ' '))
+              except (urllib.error.URLError, TimeoutError, socket.timeout) as error:
+                  print('Echec reseau :', type(error).__name__, str(error)[:250])
+              except Exception as error:
+                  print('Erreur inattendue :', type(error).__name__, str(error)[:250])
+          print('\nDiagnostic termine : aucun fichier ni enregistrement modifie.')
+          PY
