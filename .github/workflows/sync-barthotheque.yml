@@ -1,0 +1,38 @@
+name: Barthothèque - synchroniser les fiches liées
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: barthotheque-sync
+  cancel-in-progress: false
+
+jobs:
+  synchronize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Télécharger les fiches publiques liées aux films
+        run: python3 barthotheque/scripts/sync_liens.py
+      - name: Vérifier le fichier JSON
+        run: python3 -m json.tool barthotheque/fiches-liees.json > /dev/null
+      - name: Publier seulement si les données changent
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add barthotheque/fiches-liees.json
+          if git diff --cached --quiet; then
+            echo "Aucune modification à publier."
+          else
+            git commit -m "Barthothèque : actualiser les fiches liées"
+            git push
+          fi
