@@ -25,13 +25,39 @@ function normalizedLinked(raw,id){
  const collection=raw.records||raw;
  return Array.isArray(collection[String(id)])?collection[String(id)]:[];
 }
+// V1.2.1 : le XML Heurist peut contenir du HTML éditorial échappé.
+// Ne reconstruire que les éléments typographiques autorisés, sans code actif.
+function renderLinkedMarkup(target, raw){
+ const allowed=new Set(['p','div','span','em','strong','b','i','u','s','strike','br','hr','ul','ol','li','blockquote','sup','sub','a']);
+ const blocked=new Set(['script','style','iframe','object','embed','form','svg','math','link','meta','template','noscript']);
+ function parse(value){const t=document.createElement('template');t.innerHTML=String(value??'');return t.content}
+ function append(node,parent,decode){
+  if(node.nodeType===3){
+   if(decode && /<\/?(?:p|div|span|em|strong|b|i|u|br|hr|ul|ol|li|blockquote|sup|sub|a)\b[^>]*>/i.test(node.data)){
+    for(const n of parse(node.data).childNodes)append(n,parent,false);
+   }else parent.append(document.createTextNode(node.data));
+   return;
+  }
+  if(node.nodeType!==1)return;
+  const name=node.localName.toLowerCase();if(blocked.has(name))return;
+  if(!allowed.has(name)){for(const n of node.childNodes)append(n,parent,decode);return}
+  const el=document.createElement(name==='a'?'span':name);
+  const alignment=node.style?.textAlign;
+  if(['left','right','center','justify'].includes(alignment))el.style.textAlign=alignment;
+  const size=node.style?.fontSize||'';
+  if(/^\d+(?:\.\d+)?pt$/.test(size)&&parseFloat(size)>=8&&parseFloat(size)<=18)el.style.fontSize=size;
+  for(const n of node.childNodes)append(n,el,decode);
+  parent.append(el);
+ }
+ for(const n of parse(raw).childNodes)append(n,target,true);
+}
 function renderLinked(d){
  const el=$('linked');el.replaceChildren();const rows=normalizedLinked(linkedRecords,d.id);
  if(rows===null){const p=document.createElement('p');p.className='annotation';p.textContent='Les fiches liées ne sont pas encore synchronisées. Le mur et les extraits restent disponibles.';el.append(p);return}
  if(!rows.length){const p=document.createElement('p');p.className='annotation';p.textContent='Aucune fiche du Grand Fichier associée à ce film dans le dernier export.';el.append(p);return}
  const count=document.createElement('p');count.className='linkedCount';count.textContent=rows.length+' fiche'+(rows.length>1?'s':'')+' associée'+(rows.length>1?'s':'');el.append(count);
  for(const r of rows){const row=document.createElement('details');row.className='linkedrow';const summary=document.createElement('summary');summary.textContent=r.title||'Fiche';row.append(summary);
- if(r.summary){const body=document.createElement('div');body.className='linkedText';body.innerHTML=sanitizeDescription(r.summary);row.append(body)}
+ if(r.summary){const body=document.createElement('div');body.className='linkedText';renderLinkedMarkup(body,r.summary);row.append(body)}
  const link=document.createElement('a');link.className='linkedSource';link.href=`https://heurist.huma-num.fr/heurist/?db=${encodeURIComponent(DB)}&recID=${encodeURIComponent(r.id)}`;link.textContent='Consulter la fiche originale dans Heurist ↗';link.target='_blank';link.rel='noopener noreferrer';row.append(link);el.append(row)}
 }
 function initKeys(){document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();if(e.key==='Tab'&&!$('overlay').hidden){const focusables=[...$('overlay').querySelectorAll('button:not([disabled]),a[href],iframe')].filter(el=>el.offsetParent!==null);if(!focusables.length)return;const first=focusables[0],last=focusables.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});$('close').onclick=closeDetail;document.querySelector('[data-close]').onclick=closeDetail;$('search').addEventListener('input',render);document.querySelectorAll('.filter:not(:disabled)').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filter').forEach(f=>f.classList.toggle('active',f===b));render()})}
