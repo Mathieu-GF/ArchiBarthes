@@ -13,7 +13,23 @@ function makeArt(d,lazy=true){let wrap=document.createElement('div');wrap.classN
  const img=document.createElement('img');img.alt='Affiche de '+d.title;img.loading=lazy?'lazy':'eager';img.decoding='async';let tried=false;
  img.onerror=()=>{if(!tried){tried=true;img.src=thumbURL(d)}else{wrap.replaceChildren();fallback(d,wrap)}};img.src=imageURL(d);wrap.append(img);return wrap}
 function fallback(d,wrap){const p=document.createElement('div');p.className='fallback';const mark=document.createElement('b');mark.textContent='✳';const title=document.createElement('span');title.textContent=d.title;p.append(mark,title);wrap.append(p);return wrap}
-function makeCard(d){const b=document.createElement('button');b.type='button';b.className='item';b.append(makeArt(d));const title=document.createElement('div');title.className='title';title.textContent=d.title;const m=document.createElement('div');m.className='metadata';m.textContent=[creator(d.creator),d.year].filter(Boolean).join(' · ');b.append(title,m);b.onclick=()=>openDetail(d,b);return b}
+// V1.4 : bandeau documentaire alimenté exclusivement par les données synchronisées.
+function archiveDates(rows){
+ const months=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+ const dates=rows.map(r=>{const m=frenchTitle(r.title).match(/\b(\d{1,2})\s+([a-zéû]+)\s+(\d{4})\b/i);if(!m)return null;const month=months.indexOf(m[2].toLowerCase());return month<0?null:{day:Number(m[1]),month,year:Number(m[3]),key:Number(m[3])*10000+(month+1)*100+Number(m[1])}}).filter(Boolean).sort((a,b)=>a.key-b.key);
+ if(!dates.length)return '';const a=dates[0],z=dates.at(-1),fmt=d=>`${d.day} ${months[d.month]} ${d.year}`;
+ if(a.key===z.key)return fmt(a);return a.year===z.year?`${a.day} ${months[a.month]} – ${fmt(z)}`:`${fmt(a)} – ${fmt(z)}`;
+}
+function makeCard(d){
+ const b=document.createElement('button');b.type='button';b.className='item';
+ const shell=document.createElement('div');shell.className='archiveArt';shell.append(makeArt(d));
+ const rows=normalizedLinked(linkedRecords,d.id);const band=document.createElement('div');band.className='archiveBand';
+ const kicker=document.createElement('div');kicker.className='archiveKicker';kicker.textContent='Dans le Grand Fichier';band.append(kicker);
+ const count=document.createElement('div');count.className='archiveCount';const label=document.createElement('span');label.textContent=rows===null?'Fiches non synchronisées':rows.length+' fiche'+(rows.length!==1?'s':'')+' associée'+(rows.length!==1?'s':'');count.append(label);
+ if((d.videoIds||[]).length){const icon=document.createElement('span');icon.className='archiveVideo';icon.textContent='▶';icon.title='Vidéo disponible';icon.setAttribute('aria-label','Vidéo disponible');count.append(icon)}band.append(count);
+ const range=rows?archiveDates(rows):'';if(range){const date=document.createElement('div');date.className='archiveDate';date.textContent=range;band.append(date)}
+ shell.append(band);b.append(shell);const title=document.createElement('div');title.className='title';title.textContent=d.title;const m=document.createElement('div');m.className='metadata';m.textContent=[creator(d.creator),d.year].filter(Boolean).join(' · ');b.append(title,m);b.onclick=()=>openDetail(d,b);return b;
+}
 function render(){const q=norm($('search').value.trim());const list=records.filter(d=>norm([d.title,d.creator,d.year].join(' ')).includes(q));$('wall').replaceChildren(...list.map(makeCard));$('count').textContent=`${list.length} / ${records.length}`;$('status').textContent=list.length?'':'Aucune référence ne correspond à la recherche.'}
 function sanitizeDescription(html){const doc=new DOMParser().parseFromString(html||'','text/html');doc.querySelectorAll('script,style,iframe,object,form,svg,link').forEach(e=>e.remove());for(const el of doc.body.querySelectorAll('*')){for(const a of [...el.attributes])if(a.name.startsWith('on')||['style','src','href','srcdoc'].includes(a.name))el.removeAttribute(a.name)}return doc.body.innerHTML}
 function closePlayer(){$('player').replaceChildren();$('playerWrap').hidden=true}

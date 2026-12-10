@@ -27,3 +27,17 @@
 .abNotePopup{box-sizing:border-box;width:min(340px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:min(65dvh,calc(100dvh - 24px));padding:12px 15px;background:#fffdf7;border:1px solid #d6c6a9;border-top:3px solid var(--ab-ochre);border-radius:3px;box-shadow:0 5px 18px #193f5026;font-size:13px;line-height:1.55}
 .abNoteLabel{font-size:11px;letter-spacing:0;color:var(--ab-ochre-dark);margin-bottom:5px}.abNoteClose{font-size:18px;top:6px;right:7px}.abNotePopup p:last-child{margin-bottom:0}
 #recordid[hidden]{display:none!important}
+
+/* V1.4 — Mur archivistique : animation isolée des notices */
+.archiveArt{position:relative;overflow:hidden;box-shadow:0 5px 16px #163c4623;transition:transform .3s ease,box-shadow .3s ease}
+.wall .archiveArt .art{box-shadow:none;transform:none!important;transition:none}
+.wall .archiveArt .art img,.wall .archiveArt .fallback{transition:filter .3s ease}
+.archiveBand{position:absolute;inset:auto 0 0;background:#f4edddf5;border-top:3px solid #ad8b51;padding:11px 12px;color:#193f50;transform:translateY(101%);transition:transform .3s ease;pointer-events:none;overflow-wrap:anywhere;line-height:1.35}
+.archiveKicker{font-size:9px;letter-spacing:.11em;text-transform:uppercase;color:#806032;margin-bottom:5px;font-weight:650}
+.archiveCount{display:flex;align-items:center;justify-content:space-between;gap:6px;font: bold 16px/1.2 Georgia,serif;color:#193f50}
+.archiveDate{font-size:11px;color:#526b74;margin-top:5px}
+.archiveVideo{flex:none;font:11px/1 sans-serif;color:#fff;background:#193f50;border-radius:50%;width:23px;height:23px;display:grid;place-items:center;padding-left:1px}
+@media (hover:hover) and (pointer:fine){.wall .item:hover .archiveArt{transform:translateY(-4px);box-shadow:0 14px 25px #283b4033}.wall .item:hover .archiveArt img,.wall .item:hover .archiveArt .fallback{filter:grayscale(1)}.wall .item:hover .archiveBand{transform:translateY(0)}}
+.wall .item:focus-visible .archiveArt{transform:translateY(-4px);box-shadow:0 14px 25px #283b4033}.wall .item:focus-visible .archiveArt img,.wall .item:focus-visible .archiveArt .fallback{filter:grayscale(1)}.wall .item:focus-visible .archiveBand{transform:translateY(0)}
+@media (hover:none),(pointer:coarse){.archiveBand{position:relative;inset:auto;transform:none;padding:8px 9px}.archiveKicker{font-size:8px}.archiveCount{font-size:13px}.archiveDate{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.archiveArt,.archiveBand,.wall .archiveArt .art img,.wall .archiveArt .fallback{transition:none!important}.wall .item:hover .archiveArt,.wall .item:focus-visible .archiveArt{transform:none}}
