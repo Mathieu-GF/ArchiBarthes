@@ -19,7 +19,7 @@ function sanitizeDescription(html){const doc=new DOMParser().parseFromString(htm
 function closePlayer(){$('player').replaceChildren();$('playerWrap').hidden=true}
 function video(id){if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;const frame=document.createElement('iframe');frame.src=`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`;frame.title='Extrait vidéo';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';frame.allowFullscreen=true;$('player').replaceChildren(frame);$('playerWrap').hidden=false}
 function openDetail(d,trigger){current=d;lastFocus=trigger;closePlayer();$('hero').replaceChildren(makeArt(d,false));$('detailTitle').textContent=d.title;$('detailMeta').textContent=[creator(d.creator),d.year].filter(Boolean).join(' · ');$('description').innerHTML=sanitizeDescription(d.description);$('description').hidden=!d.description;const btns=$('videoButtons');btns.replaceChildren();for(const [i,id] of (d.videoIds||[]).entries()){const btn=document.createElement('button');btn.type='button';btn.textContent=i?'▶ Autre extrait':'▶ Voir un extrait';btn.onclick=()=>video(id);btns.append(btn)}$('filmSection').hidden=!(d.videoIds||[]).length;$('recordid').textContent=`Enregistrement Heurist n° ${d.id}`;$('overlay').hidden=false;document.body.style.overflow='hidden';$('close').focus();renderLinked(d)}
-function closeDetail(){if($('overlay').hidden)return;closePlayer();$('overlay').hidden=true;document.body.style.overflow='';current=null;if(lastFocus?.isConnected)lastFocus.focus()}
+function closeDetail(){dismissNote();if($('overlay').hidden)return;closePlayer();$('overlay').hidden=true;document.body.style.overflow='';current=null;if(lastFocus?.isConnected)lastFocus.focus()}
 function normalizedLinked(raw,id){
  if(!raw)return null; // Pas de fichier de synchronisation.
  const collection=raw.records||raw;
@@ -42,25 +42,68 @@ function renderLinkedMarkup(target, raw){
   const name=node.localName.toLowerCase();if(blocked.has(name))return;
   if(!allowed.has(name)){for(const n of node.childNodes)append(n,parent,decode);return}
   const el=document.createElement(name==='a'?'span':name);
+  if(name==='a'){
+   const href=node.getAttribute('href')||'', anchor=node.getAttribute('name')||node.getAttribute('id')||'';
+   if(/^#_?ftn(?:ref)?\d+$/i.test(href))el.dataset.noteHref=href.slice(1).toLowerCase().replace(/^_/,'');
+   if(/^_?ftn(?:ref)?\d+$/i.test(anchor))el.dataset.noteAnchor=anchor.toLowerCase().replace(/^_/,'');
+  }
   const alignment=node.style?.textAlign;
   if(['left','right','center','justify'].includes(alignment))el.style.textAlign=alignment;
-  const size=node.style?.fontSize||'';
-  if(/^\d+(?:\.\d+)?pt$/.test(size)&&parseFloat(size)>=8&&parseFloat(size)<=18)el.style.fontSize=size;
+  // La typographie est définie par la feuille de style éditoriale.
   for(const n of node.childNodes)append(n,el,decode);
   parent.append(el);
  }
  for(const n of parse(raw).childNodes)append(n,target,true);
 }
+// V1.3 — lecture éditoriale, notes Word/Heurist reconnues par leurs ancres.
+let notePopup=null, noteOwner=null, notePinned=false;
+function dismissNote(){if(noteOwner)noteOwner.setAttribute('aria-expanded','false');notePopup?.remove();notePopup=null;noteOwner=null;notePinned=false;}
+function showNote(button, content, number, pin=false){
+ if(noteOwner===button&&notePopup){if(pin)notePinned=true;return;}
+ dismissNote();noteOwner=button;notePinned=pin;
+ const popup=document.createElement('div');popup.className='abNotePopup';popup.id='ab-note-popup';popup.setAttribute('role','region');popup.setAttribute('aria-label','Note éditoriale '+number);
+ const label=document.createElement('div');label.className='abNoteLabel';label.textContent='NOTE ÉDITORIALE '+number;
+ const close=document.createElement('button');close.type='button';close.className='abNoteClose';close.textContent='×';close.setAttribute('aria-label','Fermer la note');close.onclick=()=>{dismissNote();button.focus();};
+ const text=document.createElement('div');text.append(...Array.from(content.childNodes,n=>n.cloneNode(true)));popup.append(label,close,text);$('overlay').append(popup);notePopup=popup;button.setAttribute('aria-expanded','true');
+ const r=button.getBoundingClientRect(), w=popup.offsetWidth,h=popup.offsetHeight;popup.style.left=Math.max(12,Math.min(r.left,innerWidth-w-12))+'px';popup.style.top=Math.max(12,r.top-h-10>12?r.top-h-10:Math.min(r.bottom+10,innerHeight-h-12))+'px';
+ popup.addEventListener('pointerleave',()=>{if(!notePinned)dismissNote()});
+}
+function enhanceNotes(body){
+ const anchors=[...body.querySelectorAll('[data-note-href],[data-note-anchor]')];
+ const notes=[];const used=new Set();
+ for(const a of anchors){
+  const match=(a.dataset.noteHref||'').match(/^ftn(\d+)$/);if(!match)continue;
+  const n=match[1];const target=anchors.find(x=>x!==a&&(x.dataset.noteAnchor==='ftn'+n||x.dataset.noteHref==='ftnref'+n));
+  if(!target)continue;
+  const block=target.closest('p,li,div');if(!block||block===body||block.contains(a)||used.has(block))continue;
+  // Ne jamais masquer un bloc contenant plusieurs notes ou un autre appel.
+  if(anchors.some(x=>x!==target&&block.contains(x)))continue;
+  const clone=block.cloneNode(true);const marker=clone.querySelector('[data-note-anchor],[data-note-href]');if(marker)marker.remove();
+  if(!clone.textContent.trim())continue;
+  used.add(block);notes.push({n,block,clone});
+  const b=document.createElement('button');b.type='button';b.className='abNoteRef';b.textContent=n;b.setAttribute('aria-label','Note éditoriale '+n);b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','ab-note-popup');
+  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!notePinned)showNote(b,clone,n)});
+  b.addEventListener('pointerleave',()=>{if(!notePinned)setTimeout(()=>{if(noteOwner===b&&!notePinned&&!notePopup?.matches(':hover'))dismissNote()},180)});
+  b.onclick=()=>{if(noteOwner===b&&notePinned)dismissNote();else showNote(b,clone,n,true)};
+  a.replaceWith(b);
+ }
+ if(!notes.length)return;
+ const panel=document.createElement('details');panel.className='abAllNotes';const summary=document.createElement('summary');summary.textContent=notes.length===1?'Afficher la note':'Afficher les notes ('+notes.length+')';panel.append(summary);
+ for(const {n,block,clone} of notes){const item=document.createElement('div');item.className='abNoteItem';const label=document.createElement('span');label.className='abNoteNumber';label.textContent=n+'. ';item.append(label,...clone.childNodes);panel.append(item);block.remove();}
+ // Retirer le séparateur seulement s'il est désormais le dernier élément.
+ const last=body.lastElementChild;if(last?.tagName==='HR')last.remove();body.append(panel);
+}
+function frenchTitle(value){const months={jan:'janvier',feb:'février',mar:'mars',apr:'avril',may:'mai',jun:'juin',jul:'juillet',aug:'août',sep:'septembre',sept:'septembre',oct:'octobre',nov:'novembre',dec:'décembre'};return String(value||'Fiche').replace(/\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.?\s+(\d{4})\b/gi,(_,day,month,year)=>Number(day)+' '+months[month.toLowerCase()]+' '+year);}
 function renderLinked(d){
- const el=$('linked');el.replaceChildren();const rows=normalizedLinked(linkedRecords,d.id);
+ dismissNote();const el=$('linked');el.replaceChildren();const rows=normalizedLinked(linkedRecords,d.id);
  if(rows===null){const p=document.createElement('p');p.className='annotation';p.textContent='Les fiches liées ne sont pas encore synchronisées. Le mur et les extraits restent disponibles.';el.append(p);return}
  if(!rows.length){const p=document.createElement('p');p.className='annotation';p.textContent='Aucune fiche du Grand Fichier associée à ce film dans le dernier export.';el.append(p);return}
  const count=document.createElement('p');count.className='linkedCount';count.textContent=rows.length+' fiche'+(rows.length>1?'s':'')+' associée'+(rows.length>1?'s':'');el.append(count);
- for(const r of rows){const row=document.createElement('details');row.className='linkedrow';const summary=document.createElement('summary');summary.textContent=r.title||'Fiche';row.append(summary);
- if(r.summary){const body=document.createElement('div');body.className='linkedText';renderLinkedMarkup(body,r.summary);row.append(body)}
- const link=document.createElement('a');link.className='linkedSource';link.href=`https://heurist.huma-num.fr/heurist/?db=${encodeURIComponent(DB)}&recID=${encodeURIComponent(r.id)}`;link.textContent='Consulter la fiche originale dans Heurist ↗';link.target='_blank';link.rel='noopener noreferrer';row.append(link);el.append(row)}
+ for(const r of rows){const row=document.createElement('details');row.className='linkedrow';const summary=document.createElement('summary');summary.textContent=frenchTitle(r.title);row.append(summary);row.open=rows.length===1;
+ if(r.summary){const body=document.createElement('div');body.className='linkedText';renderLinkedMarkup(body,r.summary);enhanceNotes(body);row.append(body)}
+ el.append(row)}
 }
-function initKeys(){document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();if(e.key==='Tab'&&!$('overlay').hidden){const focusables=[...$('overlay').querySelectorAll('button:not([disabled]),a[href],iframe')].filter(el=>el.offsetParent!==null);if(!focusables.length)return;const first=focusables[0],last=focusables.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});$('close').onclick=closeDetail;document.querySelector('[data-close]').onclick=closeDetail;$('search').addEventListener('input',render);document.querySelectorAll('.filter:not(:disabled)').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filter').forEach(f=>f.classList.toggle('active',f===b));render()})}
+function initKeys(){document.addEventListener('pointerdown',e=>{if(notePopup&&!notePopup.contains(e.target)&&!noteOwner?.contains(e.target))dismissNote()});window.addEventListener('resize',dismissNote);document.querySelector('.dialog')?.addEventListener('scroll',dismissNote,{passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(notePopup){const owner=noteOwner;dismissNote();owner?.focus();return}closeDetail();}if(e.key==='Tab'&&!$('overlay').hidden){const focusables=[...$('overlay').querySelectorAll('button:not([disabled]),a[href],iframe,summary')].filter(el=>el.offsetParent!==null);if(!focusables.length)return;const first=focusables[0],last=focusables.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});$('close').onclick=closeDetail;document.querySelector('[data-close]').onclick=closeDetail;$('search').addEventListener('input',render);document.querySelectorAll('.filter:not(:disabled)').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filter').forEach(f=>f.classList.toggle('active',f===b));render()})}
 async function init(){initKeys();try{const u=new URL(location.href);const feed=u.searchParams.get('data')||'films.json';if(!(/^[\w./-]+\.json$/.test(feed))||feed.includes('..'))throw Error('Adresse de données non autorisée');let json;const inline=$('films-inline');if(location.protocol==='file:' && inline){json=JSON.parse(inline.textContent)}else{try{const r=await fetch(feed);if(!r.ok)throw Error('HTTP '+r.status);json=await r.json()}catch(error){if(!inline)throw error;json=JSON.parse(inline.textContent)}}records=(json.records||[]).map(d=>({...d,type:d.type||'film'}));
  // Fichier facultatif ajouté ultérieurement, sans toucher au design.
  try{const rr=await fetch('fiches-liees.json');if(rr.ok){const x=await rr.json();linkedRecords=x.records||x}}catch(e){}

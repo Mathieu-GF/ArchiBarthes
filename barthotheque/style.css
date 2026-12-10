@@ -2,3 +2,17 @@
 
 /* Barthothèque V1.2 — fiches liées synchronisées */
 .linkedCount{font-size:12px;color:#53727b;margin:0 0 12px}.linkedrow{border-bottom:1px solid var(--line);padding:10px 0}.linkedrow summary{cursor:pointer;font-size:13px;font-weight:650;line-height:1.55}.linkedrow[open] summary{margin-bottom:12px}.linkedText{font-size:13px;line-height:1.65;color:#354e57}.linkedText p{margin:0 0 12px}.linkedSource{display:inline-block;font-size:11px;color:#17617f;margin:10px 0 5px;text-decoration:underline;text-underline-offset:2px}.linkedText img{max-width:100%;height:auto}
+
+/* V1.3 — édition des transcriptions */
+.linkedrow{background:#f5f1e7;border:1px solid #ded9ce;margin:12px 0;padding:0;min-width:0}
+.linkedrow>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 19px;font-size:12px;letter-spacing:.035em;color:#395b66;cursor:pointer}
+.linkedrow>summary::-webkit-details-marker,.abAllNotes>summary::-webkit-details-marker{display:none}
+.linkedrow>summary::after{content:'+';font-size:19px;font-weight:400;line-height:1}.linkedrow[open]>summary::after{content:'−'}
+.linkedrow>summary:focus-visible,.abAllNotes>summary:focus-visible{outline:2px solid #537782;outline-offset:-3px}
+.linkedrow[open]>summary{margin:0;border-bottom:1px solid #ded9ce}
+.linkedText{padding:19px;font:18px/1.65 Georgia,'Times New Roman',serif;color:#283e45;overflow-wrap:anywhere}
+.linkedrow .linkedText p{font:inherit;color:inherit;margin:0 0 .85em}.linkedrow .linkedText strong{display:inline;font-size:inherit}.linkedText hr{border:0;border-top:1px solid #d5d0c4;margin:16px 0}
+.abNoteRef{display:inline;background:none;border:0;padding:0 3px;color:#226883;font:600 11px/1 sans-serif;vertical-align:super;cursor:pointer;text-decoration:underline;text-underline-offset:2px}.abNoteRef:hover{color:#102f40}
+.abAllNotes{border-top:1px solid #ded9ce;margin-top:18px;padding-top:10px;font:12px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#52686d}.abAllNotes>summary{cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:3px;font-size:11px;font-weight:500}.abNoteItem{margin-top:12px}.abNoteNumber{font-weight:650;color:#234957}
+.abNotePopup{position:fixed;z-index:110;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#fffdf7;border:1px solid #c8c8bc;box-shadow:0 8px 26px #193f5033;padding:18px 22px;font:13px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#344e57;overflow-wrap:anywhere}.abNoteLabel{font-size:10px;letter-spacing:.12em;font-weight:650;margin-bottom:9px;padding-right:24px;color:#52727c}.abNoteClose{position:absolute;top:7px;right:9px;background:none;border:0;color:#395b66;font-size:21px;line-height:1.2}.abNotePopup p{margin:0 0 8px}
+@media(max-width:620px){.linkedText{padding:16px;font-size:17px}.linkedrow>summary{padding:13px 16px}.abNoteRef{padding:2px 5px}}
