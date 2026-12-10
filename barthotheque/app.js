@@ -17,8 +17,8 @@ function makeCard(d){const b=document.createElement('button');b.type='button';b.
 function render(){const q=norm($('search').value.trim());const list=records.filter(d=>norm([d.title,d.creator,d.year].join(' ')).includes(q));$('wall').replaceChildren(...list.map(makeCard));$('count').textContent=`${list.length} / ${records.length}`;$('status').textContent=list.length?'':'Aucune référence ne correspond à la recherche.'}
 function sanitizeDescription(html){const doc=new DOMParser().parseFromString(html||'','text/html');doc.querySelectorAll('script,style,iframe,object,form,svg,link').forEach(e=>e.remove());for(const el of doc.body.querySelectorAll('*')){for(const a of [...el.attributes])if(a.name.startsWith('on')||['style','src','href','srcdoc'].includes(a.name))el.removeAttribute(a.name)}return doc.body.innerHTML}
 function closePlayer(){$('player').replaceChildren();$('playerWrap').hidden=true}
-function video(id){if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;const frame=document.createElement('iframe');frame.src=`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`;frame.title='Extrait vidéo';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';frame.allowFullscreen=true;$('player').replaceChildren(frame);$('playerWrap').hidden=false}
-function openDetail(d,trigger){current=d;lastFocus=trigger;closePlayer();$('hero').replaceChildren(makeArt(d,false));$('detailTitle').textContent=d.title;$('detailMeta').textContent=[creator(d.creator),d.year].filter(Boolean).join(' · ');$('description').innerHTML=sanitizeDescription(d.description);$('description').hidden=!d.description;const btns=$('videoButtons');btns.replaceChildren();for(const [i,id] of (d.videoIds||[]).entries()){const btn=document.createElement('button');btn.type='button';btn.textContent=i?'▶ Autre extrait':'▶ Voir un extrait';btn.onclick=()=>video(id);btns.append(btn)}$('filmSection').hidden=!(d.videoIds||[]).length;$('recordid').textContent=`Enregistrement Heurist n° ${d.id}`;$('overlay').hidden=false;document.body.style.overflow='hidden';$('close').focus();renderLinked(d)}
+function video(id){if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;const frame=document.createElement('iframe');frame.src=`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`;frame.title='Vidéo';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';frame.allowFullscreen=true;$('player').replaceChildren(frame);$('playerWrap').hidden=false}
+function openDetail(d,trigger){current=d;lastFocus=trigger;closePlayer();$('hero').replaceChildren(makeArt(d,false));$('detailTitle').textContent=d.title;$('detailMeta').textContent=[creator(d.creator),d.year].filter(Boolean).join(' · ');$('description').innerHTML=sanitizeDescription(d.description);$('description').hidden=!d.description;const btns=$('videoButtons');btns.replaceChildren();for(const [i,id] of (d.videoIds||[]).entries()){const btn=document.createElement('button');btn.type='button';btn.textContent=(d.videoIds||[]).length>1?'▶ Vidéo '+(i+1):'▶ Voir la vidéo';btn.onclick=()=>video(id);btns.append(btn)}$('filmSection').hidden=!(d.videoIds||[]).length;$('recordid').hidden=true;$('recordid').textContent='';$('filmSection').querySelector('h3').textContent=(d.videoIds||[]).length>1?'Vidéos':'Vidéo';$('overlay').hidden=false;document.body.style.overflow='hidden';$('close').focus();renderLinked(d)}
 function closeDetail(){dismissNote();if($('overlay').hidden)return;closePlayer();$('overlay').hidden=true;document.body.style.overflow='';current=null;if(lastFocus?.isConnected)lastFocus.focus()}
 function normalizedLinked(raw,id){
  if(!raw)return null; // Pas de fichier de synchronisation.
@@ -62,11 +62,11 @@ function showNote(button, content, number, pin=false){
  if(noteOwner===button&&notePopup){if(pin)notePinned=true;return;}
  dismissNote();noteOwner=button;notePinned=pin;
  const popup=document.createElement('div');popup.className='abNotePopup';popup.id='ab-note-popup';popup.setAttribute('role','region');popup.setAttribute('aria-label','Note éditoriale '+number);
- const label=document.createElement('div');label.className='abNoteLabel';label.textContent='NOTE ÉDITORIALE '+number;
+ const label=document.createElement('div');label.className='abNoteLabel';label.textContent='Note '+number;
  const close=document.createElement('button');close.type='button';close.className='abNoteClose';close.textContent='×';close.setAttribute('aria-label','Fermer la note');close.onclick=()=>{dismissNote();button.focus();};
  const text=document.createElement('div');text.append(...Array.from(content.childNodes,n=>n.cloneNode(true)));popup.append(label,close,text);$('overlay').append(popup);notePopup=popup;button.setAttribute('aria-expanded','true');
- const r=button.getBoundingClientRect(), w=popup.offsetWidth,h=popup.offsetHeight;popup.style.left=Math.max(12,Math.min(r.left,innerWidth-w-12))+'px';popup.style.top=Math.max(12,r.top-h-10>12?r.top-h-10:Math.min(r.bottom+10,innerHeight-h-12))+'px';
- popup.addEventListener('pointerleave',()=>{if(!notePinned)dismissNote()});
+ const r=button.getBoundingClientRect(), bounds=$('linked').getBoundingClientRect();const left=Math.max(12,bounds.left),right=Math.min(innerWidth-12,bounds.right);popup.style.width=Math.max(120,Math.min(340,right-left))+'px';const w=popup.offsetWidth,h=popup.offsetHeight;popup.style.left=Math.max(12,Math.min(Math.max(left,r.left-20),innerWidth-w-12,Math.max(left,right-w)))+'px';popup.style.top=Math.max(12,r.top-h-6>12?r.top-h-6:Math.min(r.bottom+6,innerHeight-h-12))+'px';
+ popup.addEventListener('pointerleave',()=>{if(!notePinned)setTimeout(()=>{if(notePopup===popup&&!notePinned&&!button.matches(':hover')&&!popup.matches(':hover'))dismissNote()},220)});
 }
 function enhanceNotes(body){
  const anchors=[...body.querySelectorAll('[data-note-href],[data-note-anchor]')];
@@ -83,13 +83,13 @@ function enhanceNotes(body){
   used.add(block);notes.push({n,block,clone});
   const b=document.createElement('button');b.type='button';b.className='abNoteRef';b.textContent=n;b.setAttribute('aria-label','Note éditoriale '+n);b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','ab-note-popup');
   b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!notePinned)showNote(b,clone,n)});
-  b.addEventListener('pointerleave',()=>{if(!notePinned)setTimeout(()=>{if(noteOwner===b&&!notePinned&&!notePopup?.matches(':hover'))dismissNote()},180)});
+  b.addEventListener('pointerleave',()=>{if(!notePinned)setTimeout(()=>{if(noteOwner===b&&!notePinned&&!notePopup?.matches(':hover'))dismissNote()},260)});
   b.onclick=()=>{if(noteOwner===b&&notePinned)dismissNote();else showNote(b,clone,n,true)};
   a.replaceWith(b);
  }
  if(!notes.length)return;
  const panel=document.createElement('details');panel.className='abAllNotes';const summary=document.createElement('summary');summary.textContent=notes.length===1?'Afficher la note':'Afficher les notes ('+notes.length+')';panel.append(summary);
- for(const {n,block,clone} of notes){const item=document.createElement('div');item.className='abNoteItem';const label=document.createElement('span');label.className='abNoteNumber';label.textContent=n+'. ';item.append(label,...clone.childNodes);panel.append(item);block.remove();}
+ for(const {n,block,clone} of notes){const item=document.createElement('div');item.className='abNoteItem';const label=document.createElement('span');label.className='abNoteNumber';label.textContent=n+'. ';item.append(label,...Array.from(clone.childNodes,node=>node.cloneNode(true)));panel.append(item);block.remove();}
  // Retirer le séparateur seulement s'il est désormais le dernier élément.
  const last=body.lastElementChild;if(last?.tagName==='HR')last.remove();body.append(panel);
 }
