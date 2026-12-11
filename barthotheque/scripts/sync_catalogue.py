@@ -15,8 +15,8 @@ from sync_liens_v2 import fetch_related, retry_delay
 TYPES = {'108':'film', '70':'book', '107':'music'}
 CONCEPTS = {'1':'2-1','9':'2-9','15':'2-15','39':'2-39','38':'2-38','3':'2-3','132':'3-1009','997':'3-1013','1085':'1387-1085','986':'3-1058'}
 
-def xml_catalog(kind):
-    url = BASE+'?'+urllib.parse.urlencode({'w':'a','db':DB,'q':'t:'+kind,'depth':'1','human_readable_names':'1','rev':'no','revexpand':'no','pubonly':'1'})
+def xml_catalog(kind, query=None):
+    url = BASE+'?'+urllib.parse.urlencode({'w':'a','db':DB,'q':query if query is not None else 't:'+kind,'depth':'1','human_readable_names':'1','rev':'no','revexpand':'no','pubonly':'1'})
     for attempt in range(5):
         time.sleep(5)
         try:
@@ -36,12 +36,25 @@ def value(e): return ''.join(e.itertext()).strip() if e is not None else ''
 def fields(r,k): return [e for e in r if tag(e)=='detail' and (e.get('id')==k or e.get('conceptID')==CONCEPTS[k])]
 def first(r,k): return next(iter(fields(r,k)),None)
 def simple(r,k): return value(first(r,k))
+PERSON_CACHE = {}
 def pointer(e,index):
     nested=child(e,'record')
-    if nested is not None: return text(nested,'title') or index.get(text(nested,'id'),'')
-    rid=value(e)
+    rid=text(nested,'id') if nested is not None else value(e)
+    title=text(nested,'title') if nested is not None else ''
+    if title: return title
     if rid in index: return index[rid]
-    raise ValueError('Auteur / éditeur non résolu : '+rid)
+    if rid in PERSON_CACHE: return PERSON_CACHE[rid]
+    if not rid.isdigit(): raise ValueError('Référence auteur invalide : '+rid)
+    print(f'Auteur / éditeur {rid} absent de l’export : recherche directe',flush=True)
+    root=xml_catalog(None,query='ids:'+rid)
+    for r in root.iter():
+        if tag(r)=='record' and text(r,'id')==rid:
+            title=text(r,'title')
+            if title:
+                PERSON_CACHE[rid]=title
+                print(f'  Auteur / éditeur résolu : {title}',flush=True)
+                return title
+    raise ValueError('Auteur / éditeur non résolu après recherche directe : '+rid)
 def date(e):
     if e is None:return ''
     raw=text(e,'raw') or value(e)
@@ -102,6 +115,7 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--publish',action='store_true');args=parser.parse_args()
     allworks=[]
     for k in TYPES:
+        print(f"Extraction du catalogue {TYPES[k]}…",flush=True)
         rows=parse_catalog(xml_catalog(k),k);allworks+=rows
         print(f'{TYPES[k]} : {len(rows)} œuvres, {sum(bool(r["imageId"]) for r in rows)} images, {sum(bool(r["videoIds"]) for r in rows)} avec vidéo',flush=True)
         for r in rows:print(f'  {r["id"]} | {r["title"]} | {r["creator"]} | {r["year"]} | image={bool(r["imageId"])} | vidéos={len(r["videoIds"])}',flush=True)
