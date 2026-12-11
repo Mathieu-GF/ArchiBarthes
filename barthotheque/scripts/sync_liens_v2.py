@@ -5,17 +5,50 @@ import collections
 import json
 from pathlib import Path
 import sys
+import time
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from urllib.error import HTTPError
 import xml.etree.ElementTree as ET
 from sync_liens import APP_DIR, fetch_related as fetch_related_strict
 
+REQUEST_INTERVAL = 5
+MAX_ATTEMPTS = 5
+
+
+def retry_delay(error, attempt):
+    delay = 60 * (2 ** attempt)
+    raw = error.headers.get('Retry-After') if error.headers else None
+    if raw:
+        try:
+            seconds = float(raw)
+        except ValueError:
+            try:
+                seconds = (parsedate_to_datetime(raw) - datetime.now(timezone.utc)).total_seconds()
+            except (ValueError, TypeError, OverflowError):
+                seconds = 0
+        delay = max(delay, seconds)
+    return delay
+
+
 def fetch_related(work_id):
-    """Accept an empty, structurally valid XML response for V2 only."""
-    try:
-        return fetch_related_strict(work_id)
-    except RuntimeError as error:
-        if str(error) == f"film {work_id}: aucun enregistrement retourné, export à vérifier":
-            return [], 0
-        raise
+    """Pace requests and respect server throttling; accept valid empty XML."""
+    time.sleep(REQUEST_INTERVAL)
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            return fetch_related_strict(work_id)
+        except HTTPError as error:
+            if error.code != 429 or attempt == MAX_ATTEMPTS - 1:
+                raise
+            delay = retry_delay(error, attempt)
+            if delay > 900:
+                raise RuntimeError(f'{work_id}: Retry-After trop long ({delay:.0f}s) ; synchronisation reportée') from error
+            print(f'{work_id}: HTTP 429 ; pause de {delay:.0f}s avant nouvelle tentative', flush=True)
+            time.sleep(delay)
+        except RuntimeError as error:
+            if str(error) == f"film {work_id}: aucun enregistrement retourné, export à vérifier":
+                return [], 0
+            raise
 
 
 def synchronize(source, destination, only=None, fetch=fetch_related):
