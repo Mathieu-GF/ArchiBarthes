@@ -6,7 +6,16 @@ import json
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
-from sync_liens import APP_DIR, fetch_related
+from sync_liens import APP_DIR, fetch_related as fetch_related_strict
+
+def fetch_related(work_id):
+    """Accept an empty, structurally valid XML response for V2 only."""
+    try:
+        return fetch_related_strict(work_id)
+    except RuntimeError as error:
+        if str(error) == f"film {work_id}: aucun enregistrement retourné, export à vérifier":
+            return [], 0
+        raise
 
 
 def synchronize(source, destination, only=None, fetch=fetch_related):
