@@ -1,0 +1,34 @@
+name: Barthothèque V2 - fiches liées livres et musiques
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: barthotheque-sync
+  cancel-in-progress: false
+
+jobs:
+  synchronize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+      - name: Synchroniser les fiches liées aux livres et musiques
+        run: python3 barthotheque/scripts/sync_liens_v2.py
+      - name: Vérifier le JSON
+        run: python3 -m json.tool barthotheque/fiches-liees-v2.json > /dev/null
+      - name: Publier si les données changent
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add barthotheque/fiches-liees-v2.json
+          if git diff --cached --quiet; then
+            echo "Aucune modification à publier."
+          else
+            git commit -m "Barthothèque V2 : fiches liées aux livres et musiques"
+            git push
+          fi
