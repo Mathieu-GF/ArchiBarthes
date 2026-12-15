@@ -63,3 +63,22 @@ nav button{display:inline-flex;align-items:center;gap:8px}nav button svg{width:1
 .textmode .card .pinmini:hover{background:#e9dfc8}
 @media(max-width:720px){.facettitle{font-size:18px}.chip,#themes .chip{font-size:13px;padding:6px 10px}.facetrow{margin:12px 0;gap:7px}}
 @media(prefers-reduced-motion:reduce){.bthumb img{transition:none}}
+
+/* V1.4.3 — frise de densité annuelle et aide de navigation. */
+.timecaption{flex-direction:column;align-items:flex-start;gap:3px}
+.time-title{display:flex;align-items:center;gap:8px;font:500 19px/1.3 Georgia,serif;color:var(--ink)}
+.time-title svg{width:20px;height:20px;color:#927443;flex:none}
+.timecaption h2{font-size:23px}
+.timehelp{margin:8px 0 4px;color:var(--ink);font-size:14px;line-height:1.45}
+.timeline{margin-top:5px}
+.hist{height:44px;align-items:center;gap:0}
+.hist .bar{height:44px;justify-content:center;align-items:center;border:0;border-radius:4px;padding:0;cursor:pointer}
+.hist .bar i{width:var(--diameter);height:auto;min-width:0;max-width:90%;aspect-ratio:1;border-radius:50%;background:#426979;flex:none}
+.hist .bar.inactive i{background:#c8c6ba}
+.hist .bar:hover i,.hist .bar:focus-visible i{background:var(--ocre)}
+.hist .bar.zero i{display:none}
+.hist .bar:focus-visible,.yearlabel:focus-visible{outline:2px solid #a3844d;outline-offset:1px}
+.densitylegend{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#53676a}
+.densitylegend svg{color:#426979;flex:none}
+#timecount{font-size:28px}
+@media(max-width:720px){.time-title{font-size:18px}.timehelp{font-size:13px}.hist .bar i{max-width:85%}.hist{height:39px}.hist .bar{height:39px}#timecount{font-size:22px}}
