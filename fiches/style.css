@@ -16,3 +16,31 @@
 .all-notes summary:focus-visible,.pinmini:focus-visible{outline:2px solid #a3844d;outline-offset:3px}.treechild .fineitem span{font-weight:400}.treerow:not(.treechild) .fineitem span{font-weight:600}
 /* V1.4 — cabinet de lecture */
 nav button{display:inline-flex;align-items:center;gap:8px}nav button svg{width:19px;height:19px;flex:none}#browse{max-width:1120px;margin:0 auto}.browsehead{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin:15px 0}.browsehead h2{color:#927443;margin:0;font:28px Georgia,serif}.browsehead span{font-size:12px;color:#687775}.browsehead>button{font-size:24px;border:1px solid var(--line);border-radius:50%;width:43px;height:43px;padding:0;background:transparent}.browsehead>button:disabled{opacity:.3}#bstage{display:grid;grid-template-columns:minmax(0,1fr);background:#eee9df;min-width:0}#bstage.with-text{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#bimage{height:clamp(280px,48vh,580px);position:relative;display:grid;place-items:center;overflow:hidden;background:#eae5da}#bimage>img{width:100%;height:100%;object-fit:contain;max-height:100%;transform-origin:center}#bimage:fullscreen{height:100vh;background:#eae5da}#btrans{container-type:inline-size;min-width:0;max-height:clamp(280px,48vh,580px);overflow:auto;background:#fcfaf4;padding:22px;border-left:1px solid var(--line);font:18px/1.65 Georgia,serif}#btrans .fiche-content{margin-top:12px}.btools,.bactions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0}.btools button,.bactions button{font-size:13px;background:transparent;padding:6px 10px}.bactions{margin:14px 0 18px}.bactions button[aria-pressed=true],#bread[aria-pressed=true]{background:#e9dfc8;border-color:#a3844d}#bstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;border-top:1px solid var(--line);padding-top:12px}.bthumb{padding:4px;background:transparent;min-width:0;display:grid;gap:3px;justify-items:center;font:12px Georgia,serif;color:#927443}.bthumb img,.bblank{width:100%;height:68px;object-fit:contain;background:#eae5da}.bblank{display:grid;place-items:center;font-size:10px}.bthumb[aria-current=true]{border:2px solid #a3844d;background:#e9dfc8;padding:3px}.bposition{display:flex;align-items:center;gap:14px;margin-top:12px;font-size:13px}.bposition>input{flex:1;min-width:30px;accent-color:#927443;padding:0}.bposition form{display:flex;align-items:center;gap:5px}.bposition form input{width:75px}.bposition form button{padding:5px 8px}#bstatus{text-align:center;color:#927443;font-size:13px}@media(max-width:720px){nav{gap:12px}nav button{font-size:16px;gap:4px}nav button svg{width:16px;height:16px}#bstage.with-text{grid-template-columns:1fr}#btrans{max-height:none;border-left:0;border-top:1px solid var(--line)}.bthumb img,.bblank{height:40px}.bposition{flex-wrap:wrap}.bposition form{margin-left:auto}.browsehead h2{font-size:22px}}
+
+/* V1.4.1 — Feuilleter : cabinet de lecture, intercalaires */
+#bstage{border-radius:18px;overflow:hidden;background:#eae5da;box-shadow:0 3px 14px #55452b0b;border:1px solid #ded5c4}
+#bimage{background:radial-gradient(ellipse at center,#f7f2e7 0%,#eae5da 75%);height:clamp(280px,48vh,580px)}
+#bimage>img{width:auto;height:auto;max-width:96%;max-height:94%;box-shadow:0 4px 16px #473b2820}
+#bimage.enhanced canvas,#bimage.enhanced .openseadragon-canvas,#bimage.enhanced>img{filter:contrast(1.22)}
+/* Avoid applying the filter twice to OSD canvas inside its viewport. */
+#bimage.enhanced .openseadragon-canvas canvas{filter:none}
+#bimage:fullscreen{border-radius:0;height:100vh}
+#browse .browsehead button:focus-visible,#browse button:focus-visible,#browse input:focus-visible{outline:2px solid #a3844d;outline-offset:3px}
+#browse button:focus:not(:focus-visible){outline:none}
+.btools,.bactions{gap:5px;margin:9px 0}
+.btools button,.bactions button{border-color:transparent;border-radius:20px;padding:7px 12px}
+.btools button:hover,.bactions button:hover{background:#eae3d5;border-color:#d6cbb6}
+#bpin{border:1px solid #cdbfa3;background:#faf7ed}
+#bpin[aria-pressed=true],#bcontrast[aria-pressed=true],#bread[aria-pressed=true]{background:#e9dfc8;border-color:#a3844d}
+#bstrip{gap:10px;border-top:0;padding:16px 3px 7px;align-items:end}
+.bthumb{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border:1px solid #d5cbb7;border-radius:12px;background:#faf7ed;box-shadow:0 2px 5px #473b280d;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.bthumb .btab{display:block;width:100%;padding:5px 2px;background:#e7dfcc;color:#806536;font:13px Georgia,serif;text-align:center;letter-spacing:.5px}
+.bthumb img,.bthumb .bblank{display:block;width:100%;height:clamp(65px,8vw,108px);object-fit:cover;object-position:center 45%;background:#eae5da}
+.bthumb .bblank{display:grid;place-items:center}
+.bthumb[aria-current=true]{padding:0;border:1px solid #a3844d;background:#faf7ed;transform:translateY(-7px);box-shadow:0 6px 12px #69533325}
+.bthumb[aria-current=true] .btab{background:#927443;color:#fffdf6}
+.bthumb:hover{transform:translateY(-4px);border-color:#a3844d}
+.bthumb[aria-current=true]:hover{transform:translateY(-7px)}
+.bposition{margin-top:8px;gap:12px}.bposition>input{appearance:none;-webkit-appearance:none;background:transparent;border:0;height:20px;padding:0;cursor:pointer}.bposition>input::-webkit-slider-runnable-track{height:3px;background:#d3cbbb;border-radius:3px}.bposition>input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border:1px solid #927443;background:#faf7ed;border-radius:50%;margin-top:-5.5px}.bposition>input::-moz-range-track{height:3px;background:#d3cbbb;border-radius:3px}.bposition>input::-moz-range-thumb{width:12px;height:12px;border:1px solid #927443;background:#faf7ed;border-radius:50%}#bcount{font:15px Georgia,serif;color:#927443}.bposition form input,.bposition form button{border-radius:7px}
+@media(max-width:720px){#bstage{border-radius:12px}#bstrip{gap:4px;padding-inline:0}.bthumb{border-radius:7px}.bthumb .btab{font-size:10px;padding:4px 0;letter-spacing:0}.bthumb img,.bthumb .bblank{height:48px}.btools button,.bactions button{padding:6px 8px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.bthumb{transition:none}}
