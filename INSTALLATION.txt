@@ -1,0 +1,5 @@
+V0.1 — test du site autonome
+Sauvegarder les HTML en place. Déposer index.html à la racine, global/site-navigation.css dans global, et les quatre HTML dans leurs dossiers respectifs. Aucun JS, JSON ou CSS applicatif à remplacer. Ne pas supprimer accueil ni global/global.js.
+Le dernier artefact GitHub fourni contient altas-lieux (coquille) et barthotheque/test-v2.html (version trois collections). Si le dossier a été renommé atlas-lieux, placer l’HTML Atlas dans ce dossier et remplacer altas-lieux/ par atlas-lieux/ dans les cinq HTML. Si la Barthothèque V2 est désormais index.html, utiliser ce fichier et adapter les liens.
+Accueil : https://mathieu-gf.github.io/ArchiBarthes/
+Cette version ne change pas les données ni les workflows. Crédits et droits iconographiques à confirmer avant ouverture définitive.
