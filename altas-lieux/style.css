@@ -77,3 +77,19 @@ body.immersive main{max-width:none;padding:18px 22px 24px}body.immersive header 
 .fiche-item[open]>summary .fiche-chevron{transform:rotate(225deg);margin-bottom:0}
 .fiche-item>summary:hover{background:#193f5008}
 .fiche-item>summary:focus-visible{outline:2px solid var(--ocre);outline-offset:2px}
+
+/* V2.3 — accès autonome à l’index, sans modifier le cadrage Leaflet */
+.index-launcher{position:absolute;top:12px;left:12px;z-index:1110;display:inline-flex;align-items:center;gap:8px;max-width:210px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(255,253,248,.88);backdrop-filter:blur(4px);box-shadow:0 3px 12px #193f5020;font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink)}
+.index-launcher:hover{background:var(--white)}
+.index-launcher .index-close-icon{display:none}
+.index-launcher[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fffdf8}
+.index-launcher[aria-expanded=true] .index-menu-icon{display:none}
+.index-launcher[aria-expanded=true] .index-close-icon{display:block}
+.index-count{font-size:11px;font-weight:600;color:#84652f;font-variant-numeric:tabular-nums}
+.index-launcher[aria-expanded=true] .index-count{color:#ead9ac}
+#stage:not(.has-index) #mapOverlay{left:224px}
+#stage.has-index #index{padding-top:62px}
+@media(max-width:1050px){#stage.has-index.has-notice #mapOverlay{left:224px}}
+@media(max-width:850px){#stage #mapOverlay,#stage:not(.has-index) #mapOverlay,#stage.has-index #mapOverlay,#stage.has-index.has-notice #mapOverlay{top:64px;left:8px;right:8px}.index-launcher{top:8px;left:8px}.index-launcher{padding:7px 10px}}
+@media(min-width:721px) and (max-width:850px){#stage.has-index #index{padding-top:62px}}
+@media(max-width:720px){#stage.has-index #index{padding-top:0}.index-launcher{font-size:12px;gap:6px}.index-launcher svg{width:17px;height:17px}}
