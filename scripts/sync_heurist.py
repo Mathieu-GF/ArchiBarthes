@@ -30,8 +30,8 @@ def kind(r):
 def refs(r, fields):
     return list(dict.fromkeys((txt(child(d,"record"),"id") if child(d,"record") is not None else value(d)) for k in fields for d in ds(r,k) if d.get("isRecordPointer","").lower()=="true"))
 class Export(list):
-    def __init__(self,rows,relations):
-        super().__init__(rows);self.relations=relations
+    def __init__(self,rows,relations,excluded=0,excluded_relations=0):
+        super().__init__(rows);self.relations=relations;self.excluded=excluded;self.excluded_relations=excluded_relations
 def records(raw, typ):
     root=ET.fromstring(raw)
     if tag(root)!="hml" or any(tag(e).lower()=="error" for e in root.iter()): raise ValueError(f"{typ}: XML inattendu")
@@ -52,10 +52,20 @@ def records(raw, typ):
     if rc and (not rc.isdigit() or int(rc)!=len(allrows)): raise ValueError(f"{typ}: recordCount incohérent")
     if len(rows)+len(relations)!=len(allrows):
         raise ValueError(f"{typ}: types supplémentaires inattendus : {dict(collections.Counter(kind(r) for r in allrows if kind(r) not in (typ,'1')))}")
-    if any(r.get("visibility")!="public" or not rid(r).isdigit() for r in allrows):
-        raise ValueError(f"{typ}: visibilité/ID non conformes")
+    # La présence d'un enregistrement dans le XML ne vaut pas autorisation
+    # de le publier. N'utiliser EXCLUSIVEMENT que visibility="public".
+    # Une visibilité non renseignée sur une notice principale reste bloquante.
+    vis=collections.Counter((kind(r),r.get("visibility") or "(absente)") for r in allrows)
+    print(f"{TYPES[typ]} : répartition type/visibilité {dict(vis)}",flush=True)
+    if any(not rid(r).isdigit() for r in allrows):
+        raise ValueError(f"{typ}: identifiants non conformes")
     if len({rid(r) for r in allrows})!=len(allrows): raise ValueError(f"{typ}: doublons")
-    return Export(rows,relations)
+    if any(not r.get("visibility") for r in rows):
+        raise ValueError(f"{typ}: visibilité non attestée pour une notice principale")
+    public_rows=[r for r in rows if r.get("visibility")=="public"]
+    public_relations=[r for r in relations if r.get("visibility")=="public"]
+    if not public_rows:raise ValueError(f"{typ}: aucune notice publique — arrêt de sécurité")
+    return Export(public_rows,public_relations,len(rows)-len(public_rows),len(relations)-len(public_relations))
 def fetch(typ):
     q=urlencode({"w":"a","db":DB,"q":"t:"+typ,"depth":"0","pubonly":"1","human_readable_names":"1","rev":"no","revexpand":"no"})
     req=Request(BASE+"?"+q,headers={"User-Agent":"ArchiBarthes-Public-Sync/3.0","Accept":"application/xml,text/xml"})
@@ -263,9 +273,11 @@ def main():
     data={}
     for typ,label in TYPES.items():
         if data:time.sleep(5)
-        data[typ]=fetch(typ);print(f"{label} : {len(data[typ])} notices publiques + {len(data[typ].relations)} relations natives, export complet",flush=True)
+        data[typ]=fetch(typ);print(f"{label} : {len(data[typ])} notices publiques + {len(data[typ].relations)} relations natives publiques, {data[typ].excluded} notices et {data[typ].excluded_relations} relations non publiques écartées, export complet",flush=True)
     payload,unresolved=convert(data)
     report=summarize(payload,unresolved,root,out)
+    visibility_report="\n### Visibilité des exports\n" + "\n".join(f"- {TYPES[typ]} : {len(rows)} notices publiques ; {rows.excluded} notices non publiques écartées, {rows.excluded_relations} relations non publiques écartées." for typ,rows in data.items()) + "\n"
+    report+=visibility_report
     (out/"rapport-sync.md").write_text(report,encoding="utf-8")
     print(report,flush=True)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
