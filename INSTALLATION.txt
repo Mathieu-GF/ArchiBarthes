@@ -1,5 +1,13 @@
-V0.1 — test du site autonome
-Sauvegarder les HTML en place. Déposer index.html à la racine, global/site-navigation.css dans global, et les quatre HTML dans leurs dossiers respectifs. Aucun JS, JSON ou CSS applicatif à remplacer. Ne pas supprimer accueil ni global/global.js.
-Le dernier artefact GitHub fourni contient altas-lieux (coquille) et barthotheque/test-v2.html (version trois collections). Si le dossier a été renommé atlas-lieux, placer l’HTML Atlas dans ce dossier et remplacer altas-lieux/ par atlas-lieux/ dans les cinq HTML. Si la Barthothèque V2 est désormais index.html, utiliser ce fichier et adapter les liens.
-Accueil : https://mathieu-gf.github.io/ArchiBarthes/
-Cette version ne change pas les données ni les workflows. Crédits et droits iconographiques à confirmer avant ouverture définitive.
+ARCHIBARTHES — Accueil V0.8 + navigation générale V0.2
+
+Décompresser l'archive et déposer son contenu à la racine du dépôt Mathieu-GF/ArchiBarthes, en respectant les dossiers.
+Sauvegarder les HTML existants avant remplacement. Les 4 HTML intérieurs sont ceux du site V0.1 livré le 17 décembre ; si vous les avez modifiés depuis, ne les écrasez pas : reporter seulement le bloc #ab-site-header et la référence site-navigation.css (v=0.2).
+
+- index.html : accueil validé V0.8, section #projet (À propos).
+- global/site-navigation.css : CSS commun du header.
+- global/assets/ : logo original r.b, polices Barlow Condensed et licence OFL.
+- fiches/index.html, personnes/index.html, altas-lieux/index.html, barthotheque/test-v2.html : header seul remplacé (hors numéro de version CSS).
+Aucun JS applicatif, JSON, CSS applicatif ni workflow n'est remplacé.
+Ne pas supprimer accueil/index.html, global/global.js ni aucun autre fichier.
+Les chemins historiques sont conservés : altas-lieux/ (coquille) et barthotheque/test-v2.html.
+Le logo ramène à l'accueil ; À propos ouvre l'accueil au niveau du texte scientifique.
