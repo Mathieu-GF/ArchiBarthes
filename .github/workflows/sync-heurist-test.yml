@@ -1,0 +1,170 @@
+name: ArchiBarthes - Test synchronisation Heurist
+on:
+  workflow_dispatch:
+    inputs:
+      additional_public_id:
+        description: "ID Heurist d'une notice publique supplémentaire (facultatif)"
+        required: false
+        type: string
+      hidden_test_id:
+        description: "ID d'une notice TEST précédemment publique, désormais masquée (facultatif)"
+        required: false
+        type: string
+
+permissions: {}
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      EXTRA_ID: ${{ inputs.additional_public_id }}
+      HIDDEN_ID: ${{ inputs.hidden_test_id }}
+    steps:
+      - name: Tester les exports XML publics
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import time
+          from urllib.parse import urlencode
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError, URLError
+          import xml.etree.ElementTree as ET
+
+          BASE = "https://heurist.huma-num.fr/heurist/export/xml/flathml.php"
+          SAMPLES = [
+              ("Fiche", "1719", "102"),
+              ("Personne", "2791", None),
+              ("Lieu", "2621", None),
+              ("Film", "3367", "108"),
+              ("Livre", "4860", "70"),
+              ("Musique", "3349", "107"),
+          ]
+
+          def tag(e):
+              return e.tag.rsplit("}", 1)[-1]
+
+          def child(e, key):
+              return next((x for x in e if tag(x) == key), None)
+
+          def txt(e, key):
+              x = child(e, key)
+              return (x.text or "").strip() if x is not None else ""
+
+          def fetch(rid):
+              query = urlencode({
+                  "w": "a", "db": "GrandFichier_RB", "q": "ids:" + rid,
+                  "depth": "1", "pubonly": "1", "human_readable_names": "1",
+                  "rev": "no", "revexpand": "no",
+              })
+              req = Request(BASE + "?" + query, headers={
+                  "User-Agent": "ArchiBarthes-Public-Diagnostic/1.0",
+                  "Accept": "application/xml,text/xml",
+              })
+              for attempt in range(3):
+                  try:
+                      with urlopen(req, timeout=45) as resp:
+                          raw = resp.read(8_000_001)
+                          if len(raw) > 8_000_000:
+                              raise ValueError("Réponse trop volumineuse")
+                      break
+                  except HTTPError as e:
+                      if e.code not in (429, 502, 503, 504) or attempt == 2:
+                          raise RuntimeError(f"HTTP {e.code}") from None
+                      retry = (e.headers.get("Retry-After") or "").strip()
+                      if retry and not retry.isdigit():
+                          from email.utils import parsedate_to_datetime
+                          try:
+                              delay = max(30, int(parsedate_to_datetime(retry).timestamp() - time.time()))
+                          except (ValueError, TypeError, OverflowError):
+                              delay = 60
+                      else:
+                          delay = max(30, int(retry or 0))
+                      if delay > 120:
+                          raise RuntimeError("Heurist demande de reporter le test") from None
+                      print(f"HTTP {e.code}: nouvelle tentative après {delay}s", flush=True)
+                      time.sleep(delay)
+                  except (URLError, TimeoutError):
+                      if attempt == 2:
+                          raise RuntimeError("Connexion Heurist impossible") from None
+                      time.sleep(15)
+              try:
+                  root = ET.fromstring(raw)
+              except ET.ParseError:
+                  raise ValueError("La réponse n'est pas un XML valide") from None
+              if tag(root) not in ("hml", "records") or any(tag(e).lower() == "error" for e in root.iter()):
+                  raise ValueError("Export XML inattendu ou erreur Heurist")
+              container = root if tag(root) == "records" else child(root, "records")
+              if container is None:
+                  raise ValueError("Conteneur records absent")
+              return [e for e in container if tag(e) == "record"]
+
+          def inspect(rid, expected=None, hidden=False):
+              records = fetch(rid)
+              matches = [r for r in records if txt(r, "id") == rid]
+              if any(r.get("visibility") != "public" for r in records):
+                  raise ValueError("Enregistrement non public ou visibilité non attestée dans l'export")
+              if hidden:
+                  if matches:
+                      raise ValueError("La notice masquée figure toujours dans l'export")
+                  if records:
+                      raise ValueError("Réponse inattendue : l'ID demandé est absent mais d'autres notices sont présentes")
+                  return ["—", "—", "—", "—", "—", "OK : absente"]
+              if len(matches) != 1:
+                  raise ValueError("Notice publique absente ou identifiant dupliqué")
+              r = matches[0]
+              kind = child(r, "type")
+              typ = kind.get("id", "") if kind is not None else ""
+              if not typ.isdigit() or (expected and typ != expected):
+                  raise ValueError("Type de notice inattendu")
+              details = [d for d in r if tag(d) == "detail"]
+              if not details:
+                  raise ValueError("Notice sans aucun champ")
+              files = sum(1 for d in details for e in d.iter() if tag(e) == "file")
+              pointers = sum(1 for d in details if d.get("isRecordPointer", "").lower() == "true")
+              # Empreintes des champs directs uniquement, sans contenu publié dans les logs.
+              canonical = sorted(ET.canonicalize(ET.tostring(d, encoding="unicode")) for d in details)
+              digest = hashlib.sha256(json.dumps(canonical, ensure_ascii=False).encode()).hexdigest()[:16]
+              return [typ, str(len(details)), str(files), str(pointers), digest, "OK"]
+
+          def main():
+              samples = [(label, rid, typ, False) for label, rid, typ in SAMPLES]
+              for key, label, hidden in [("EXTRA_ID", "Notice supplémentaire", False), ("HIDDEN_ID", "Notice masquée", True)]:
+                  rid = os.environ.get(key, "").strip()
+                  if rid:
+                      if not re.fullmatch(r"[1-9][0-9]{0,14}", rid):
+                          raise ValueError("Un identifiant Heurist numérique est attendu")
+                      samples.append((label, rid, None, hidden))
+              # Une notice ne peut servir simultanément de témoin public et masqué.
+              hidden_ids = {rid for _,rid,_,hidden in samples if hidden}
+              samples = [s for s in samples if s[3] or s[1] not in hidden_ids]
+              summary = [
+                  "## Diagnostic Heurist — lecture seule",
+                  "",
+                  "| Notice | ID | Type | Champs | Fichiers | Liens | Empreinte | Résultat |",
+                  "| --- | --- | --- | ---: | ---: | ---: | --- | --- |",
+              ]
+              errors = 0
+              for i, (label, rid, typ, hidden) in enumerate(samples):
+                  if i:
+                      time.sleep(4)
+                  try:
+                      result = inspect(rid, typ, hidden)
+                  except (ValueError, RuntimeError) as e:
+                      errors += 1
+                      result = ["—"] * 5 + ["ÉCHEC : " + str(e).replace("|", "/")]
+                  row = "| " + " | ".join([label, rid] + result) + " |"
+                  summary.append(row)
+                  print(row, flush=True)
+              summary += ["", f"**{len(samples)-errors}/{len(samples)} contrôles réussis.**",
+                          "", "Aucun JSON ni fichier du site n'a été modifié. Les empreintes servent à comparer les champs entre deux exécutions."]
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                  f.write("\n".join(summary) + "\n")
+              if errors:
+                  raise SystemExit(1)
+
+          main()
+          PY
