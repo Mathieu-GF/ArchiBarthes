@@ -1,27 +1,172 @@
-name: ArchiBarthes - Synchronisation generale (simulation)
+name: ArchiBarthes - Synchronisation generale
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publier réellement sur GitHub Pages (décoché = simulation)"
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 2 * * *'
+
 permissions:
-  contents: read
+  contents: write
+  pages: write
 concurrency:
   group: barthotheque-sync
   cancel-in-progress: false
+
 jobs:
-  diagnostic:
+  synchronize:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Extraire les six collections et reconstruire les JSON
-        run: python3 scripts/sync_heurist.py --output "$RUNNER_TEMP/archibarthes-candidat"
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+      - name: Initialiser le répertoire temporaire
+        run: echo "CANDIDATE=$RUNNER_TEMP/archibarthes-candidat" >> "$GITHUB_ENV"
+      - name: Extraire les données publiques et reconstruire les JSON
+        run: python3 scripts/sync_heurist.py --output "$CANDIDATE"
       - name: Vérifier absence de modification du dépôt
         run: git diff --exit-code
-      - name: Conserver les candidats pour contrôle
+      - name: Contrôler les dix fichiers et les liens avant publication
+        run: |
+          python3 - <<'PY'
+          import json, os, re, math
+          from pathlib import Path
+          root=Path.cwd()
+          src=Path(os.environ["CANDIDATE"])
+          paths=["fiches/fiches.json","fiches/personnes-index.json","personnes/personnes.json","personnes/relations.json","personnes/fiches.json","altas-lieux/lieux.json","barthotheque/films.json","barthotheque/collections-v2.json","barthotheque/fiches-liees.json","barthotheque/fiches-liees-v2.json"]
+          def load(p,f):return json.loads((p/f).read_text(encoding="utf-8"))
+          d={p:load(src,p) for p in paths}
+          def check(cond,msg):
+              if not cond:raise ValueError(msg)
+          def index(rows,k):
+              check(isinstance(rows,list),k+": tableau attendu")
+              ids=[r.get("id") for r in rows]
+              check(all(isinstance(i,str) and re.fullmatch(r"[1-9][0-9]*",i) for i in ids),k+": ID invalide")
+              check(len(ids)==len(set(ids)),k+": doublon")
+              return {r["id"]:r for r in rows}
+          primary={}
+          for path,key in [("fiches/fiches.json","fiches"),("personnes/personnes.json","personnes"),("altas-lieux/lieux.json","lieux"),("barthotheque/films.json","films"),("barthotheque/collections-v2.json","collections")]:
+              a=load(root,path);b=d[path]
+              if isinstance(a,dict):a=a["records"];b=b["records"]
+              old=index(a,key+" actuel");new=index(b,key+" candidat")
+              removed=set(old)-set(new)
+              check(bool(new),key+": collection vide")
+              check(len(removed)<=max(3,math.ceil(len(old)*0.10)),key+": diminution inhabituelle, contrôle manuel requis")
+              primary[key]=new
+          f,p,l,films,extras=[primary[k] for k in ("fiches","personnes","lieux","films","collections")]
+          # Les livres et les musiques sont également contrôlés séparément.
+          for kind in ("book","music"):
+              a={r["id"] for r in load(root,"barthotheque/collections-v2.json")["records"] if r["type"]==kind}
+              b={i for i,r in extras.items() if r["type"]==kind}
+              check(bool(b) and len(a-b)<=max(3,math.ceil(len(a)*0.10)),kind+": diminution inhabituelle")
+          check(all(r["type"]=="film" for r in films.values()) and all(r["type"] in ("book","music") for r in extras.values()),"Type d'œuvre incorrect")
+          all_ids=[i for m in primary.values() for i in m]
+          check(len(all_ids)==len(set(all_ids)),"ID partagé entre collections")
+          for r in f.values():
+              check(all(k in r for k in ("number","title","date","year","month","html","plain","images","genres","themes")),"Schéma fiche incomplet")
+              check(bool(r["number"]),"Numéro de fiche vide")
+          rel=d["personnes/relations.json"];idx=d["fiches/personnes-index.json"];pf=d["personnes/fiches.json"]
+          inverse={}
+          for pid,ids in rel.items():
+              check(pid in p and len(ids)==len(set(ids)),"Relation personne invalide")
+              for fid in ids:
+                  check(fid in f,"Fiche liée non publique ou inexistante")
+                  inverse.setdefault(fid,set()).add(pid)
+          check(set(idx["byFiche"])==set(inverse)==set(pf),"Index de fiches incohérent")
+          check(set(idx["people"])==set(rel),"Index de personnes incohérent")
+          for fid,ids in inverse.items():
+              check(set(idx["byFiche"][fid])==ids,"Relation inverse incohérente")
+              check(all(pf[fid][k]==f[fid][k] for k in ("number","title","date","html","images")),"Contenu lié incohérent")
+          for pid,ids in rel.items():
+              check(set(idx["people"][pid]["fiches"])==set(ids),"Index des occurrences incohérent")
+              check(all(idx["people"][pid][k]==p[pid][k] for k in ("name","surname","aliases","dates","bio")),"Notice personne incohérente")
+          for loc in l.values():
+              check(all(q["id"] in f and q["title"]==f[q["id"]]["title"] for q in loc["fiches"]),"Lieu : fiche liée invalide")
+              check(len({q["id"] for q in loc["fiches"]})==len(loc["fiches"]),"Lieu : doublon de lien")
+          for file,works in [("barthotheque/fiches-liees.json",films),("barthotheque/fiches-liees-v2.json",extras)]:
+              links=d[file]["records"];check(set(links)==set(works),"Catalogue des liens incomplet ou inattendu")
+              for wid,rows in links.items():
+                  check(len({q["id"] for q in rows})==len(rows),"Doublon de relation œuvre")
+                  for q in rows:
+                      check(q["id"] in f and q["title"]==f[q["id"]]["title"] and q["summary"]==f[q["id"]]["html"],"Œuvre : contenu lié invalide")
+          msg="Validation réussie : dix JSON cohérents, liens vers notices publiques uniquement. Contrôle de diminution massive actif.\n"
+          print(msg)
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as o:o.write("\n### Contrôle de publication\n"+msg)
+          PY
+      - name: Conserver les candidats pour contrôle (simulation)
+        if: env.PUBLISH != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: archibarthes-candidat
           path: ${{ runner.temp }}/archibarthes-candidat/
           retention-days: 2
           if-no-files-found: error
+      - name: Vérifier le mode de publication GitHub Pages
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          branch="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.source.branch')"
+          path="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.source.path')"
+          if [ "$branch" != main ] || [ "$path" != / ]; then
+            echo "Source Pages inattendue : publication annulée."
+            exit 1
+          fi
+      - name: Enregistrer les dix fichiers en un seul commit
+        if: env.PUBLISH == 'true'
+        run: |
+          set -euo pipefail
+          paths=(
+            fiches/fiches.json fiches/personnes-index.json
+            personnes/personnes.json personnes/relations.json personnes/fiches.json
+            altas-lieux/lieux.json
+            barthotheque/films.json barthotheque/collections-v2.json
+            barthotheque/fiches-liees.json barthotheque/fiches-liees-v2.json
+          )
+          # Rejeter une modification concurrente du dépôt plutôt que l'écraser.
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          for f in "${paths[@]}"; do cp "$CANDIDATE/$f" "$f"; done
+          git add -- "${paths[@]}"
+          if git diff --cached --quiet; then
+            echo "Aucun changement des données."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "ArchiBarthes : synchronisation Heurist"
+            git push origin HEAD:main
+            echo "Données enregistrées dans main."
+          fi
+      - name: Demander et vérifier le déploiement GitHub Pages
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          expected="$(git rev-parse HEAD)"
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '[.status,.commit] | join(" ")' 2>/dev/null || true)"
+          if [ "$latest" != "built $expected" ]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status'
+            for i in $(seq 1 36); do
+              sleep 10
+              latest="$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '[.status,.commit] | join(" ")' 2>/dev/null || true)"
+              echo "Pages : $latest"
+              if [ "$latest" = "built $expected" ]; then break; fi
+              if [ "$latest" = "errored $expected" ]; then
+                echo "Le build Pages a échoué. Les JSON sont enregistrés ; relancer pour réessayer."
+                exit 1
+              fi
+            done
+          fi
+          if [ "$latest" != "built $expected" ]; then
+            echo "Le déploiement Pages n'a pas encore été confirmé. Vérifier Actions."
+            exit 1
+          fi
+          printf '\n### Publication\nGitHub Pages a confirmé la construction du commit %s.\n' "$expected" >> "$GITHUB_STEP_SUMMARY"
