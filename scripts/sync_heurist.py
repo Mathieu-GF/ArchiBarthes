@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""ArchiBarthes — diagnostic intégral. Aucune écriture dans le dépôt."""
+import argparse, collections, copy, html, json, os, re, time
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlencode, urlparse, parse_qs
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+import xml.etree.ElementTree as ET
+
+BASE = "https://heurist.huma-num.fr/heurist/export/xml/flathml.php"
+DB = "GrandFichier_RB"
+TYPES = {"102":"Fiches", "10":"Personnes", "12":"Lieux", "108":"Films", "70":"Livres", "107":"Musiques"}
+WORKS = {"108":"film","70":"book","107":"music"}
+ROOT=Path(__file__).resolve().parents[1]
+def tag(e): return e.tag.rsplit("}",1)[-1]
+def child(e,k): return next((x for x in e if tag(x)==k),None)
+def txt(e,k):
+    x=child(e,k)
+    return (x.text or "").strip() if x is not None else ""
+def value(e): return "".join(e.itertext()).strip() if e is not None else ""
+def ds(r,k): return [d for d in r if tag(d)=="detail" and d.get("conceptID")==k]
+def first(r,k): return next(iter(ds(r,k)),None)
+def val(r,k): return value(first(r,k))
+def vals(r,k): return list(dict.fromkeys(value(d) for d in ds(r,k) if value(d)))
+def rid(r): return txt(r,"id")
+def kind(r): 
+    t=child(r,"type")
+    return t.get("id","") if t is not None else ""
+def refs(r, fields):
+    return list(dict.fromkeys((txt(child(d,"record"),"id") if child(d,"record") is not None else value(d)) for k in fields for d in ds(r,k) if d.get("isRecordPointer","").lower()=="true"))
+def records(raw, typ):
+    root=ET.fromstring(raw)
+    if tag(root)!="hml" or any(tag(e).lower()=="error" for e in root.iter()): raise ValueError(f"{typ}: XML inattendu")
+    db=child(root,"database"); query=child(root,"query")
+    if db is None or value(db)!=DB or db.get("id")!="1387" or query is None or query.get("q")!="t:"+typ or query.get("pubonly")!="1":
+        raise ValueError(f"{typ}: enveloppe export non conforme")
+    count=txt(root,"resultCount")
+    if not count.isdigit(): raise ValueError(f"{typ}: resultCount absent")
+    container=child(root,"records")
+    rows=[] if container is None else [x for x in container if tag(x)=="record"]
+    if len(rows)!=int(count): raise ValueError(f"{typ}: export incomplet ({len(rows)}/{count})")
+    if not rows: raise ValueError(f"{typ}: collection vide — arrêt de sécurité")
+    if txt(root,"recordCount") and txt(root,"recordCount")!=count: raise ValueError(f"{typ}: recordCount incohérent")
+    if any(r.get("visibility")!="public" or kind(r)!=typ or not rid(r).isdigit() for r in rows):
+        raise ValueError(f"{typ}: visibilité/type/ID non conformes")
+    if len({rid(r) for r in rows})!=len(rows): raise ValueError(f"{typ}: doublons")
+    return rows
+def fetch(typ):
+    q=urlencode({"w":"a","db":DB,"q":"t:"+typ,"depth":"0","pubonly":"1","human_readable_names":"1","rev":"no","revexpand":"no"})
+    req=Request(BASE+"?"+q,headers={"User-Agent":"ArchiBarthes-Public-Sync/3.0","Accept":"application/xml,text/xml"})
+    for n in range(3):
+        try:
+            with urlopen(req, timeout=90) as r: raw=r.read(50_000_001)
+            if len(raw)>50_000_000: raise ValueError("XML trop volumineux")
+            return records(raw,typ)
+        except HTTPError as e:
+            if e.code not in (429,502,503,504) or n==2: raise RuntimeError(f"{typ}: HTTP {e.code}") from None
+            wait=60; retry=e.headers.get("Retry-After","")
+            if retry.isdigit(): wait=max(wait,int(retry))
+            elif retry:
+                from email.utils import parsedate_to_datetime
+                try: wait=max(wait,int(parsedate_to_datetime(retry).timestamp()-time.time()))
+                except (ValueError,TypeError,OverflowError): pass
+            if wait>300: raise RuntimeError("Heurist demande de différer la synchronisation")
+            time.sleep(wait)
+        except (URLError,TimeoutError):
+            if n==2: raise RuntimeError(f"{typ}: connexion impossible") from None
+            time.sleep(20)
+
+ALLOWED=set("p br em i strong b u sup sub ul ol li blockquote hr table tbody thead tr td th span a div".split())
+VOID={"br","hr"}
+class Clean(HTMLParser):
+    def __init__(self): super().__init__(convert_charrefs=True); self.out=[]; self.plain=[]; self.skip=0
+    def handle_starttag(self,t,attrs):
+        if t in {"script","style","iframe","object","svg","template"}: self.skip+=1; return
+        if self.skip or t not in ALLOWED: return
+        a=[]
+        for k,v in attrs:
+            if v is None: continue
+            if t=="a" and k in {"id","name"} and re.fullmatch(r"[\w:.-]+",v): a.append((k,v))
+            if t=="a" and k=="href" and (v.startswith("#") or v.startswith("https://") or v.startswith("http://")): a.append((k,v))
+            if k=="style":
+                styles=[]
+                for x in v.split(";"):
+                    if re.fullmatch(r"\s*(?:text-align|font-size|font-weight|font-style|text-decoration|vertical-align)\s*:\s*[\w. %+-]+\s*",x): styles.append(x.strip())
+                if styles: a.append((k,"; ".join(styles)+";"))
+        self.out.append("<"+t+"".join(" "+k+'="'+html.escape(v,quote=True)+'"' for k,v in a)+">")
+        if t in {"p","br","div","li","tr"}: self.plain.append(" ")
+    def handle_endtag(self,t):
+        if t in {"script","style","iframe","object","svg","template"}: self.skip=max(0,self.skip-1); return
+        if not self.skip and t in ALLOWED and t not in VOID:
+            self.out.append("</"+t+">")
+            if t in {"p","div","li","tr","blockquote"}:self.plain.append(" ")
+    def handle_data(self,d):
+        if not self.skip: self.out.append(html.escape(d,quote=False)); self.plain.append(d)
+def rawmarkup(e):
+    if e is None:return ""
+    def walk(x):
+        name=tag(x)
+        return "<"+name+"".join(" "+k+'="'+html.escape(v,quote=True)+'"' for k,v in x.attrib.items() if not k.startswith("{"))+">"+html.escape(x.text or "",quote=False)+"".join(walk(c)+html.escape(c.tail or "",quote=False) for c in x)+(("</"+name+">") if name not in VOID else "")
+    if list(e): return html.escape(e.text or "",quote=False)+"".join(walk(c)+html.escape(c.tail or "",quote=False) for c in e)
+    return e.text or ""
+def markup(e):
+    c=Clean(); c.feed(rawmarkup(e)); c.close(); return "".join(c.out).strip(),re.sub(r"\s+"," ","".join(c.plain)).strip()
+def date(r,k):
+    e=first(r,k)
+    if e is None:return ""
+    return txt(e,"raw") or (e.text or "").strip()
+def worksdate(r):
+    raw=date(r,"2-9")
+    if not raw:return ""
+    if re.fullmatch(r"\d{1,4}(?:-\d\d-\d\d)?",raw):return raw
+    if raw.startswith("{"):
+        d=json.loads(raw); stamp=d.get("timestamp",{}); a=d.get("start",{}).get("earliest"); b=d.get("end",{}).get("latest")
+        if stamp.get("in"):return ("vers " if stamp.get("circa") else "")+str(stamp["in"])
+        if a and b:return str(a)+"–"+str(b)
+    e=first(r,"2-9")
+    y=txt(e,"year")
+    if y:return y
+    raise ValueError("Date d’œuvre non reconnue : ID "+rid(r))
+def files(r,k):
+    result=[]
+    for d in ds(r,k):
+        f=child(d,"file")
+        if f is None: raise ValueError(f"{rid(r)}: référence fichier non reconnue")
+        url=txt(f,"url"); nonce=txt(f,"nonce") or parse_qs(urlparse(url).query).get("file",[""])[0]
+        if nonce: url="https://heurist.huma-num.fr/heurist/?db="+DB+"&file="+nonce
+        if not url.startswith(("https://","http://")):raise ValueError(f"{rid(r)}: URL fichier manquante")
+        result.append((url,nonce))
+    return list(dict.fromkeys(result))
+def images(r,k):return [url for url,_ in files(r,k)]
+def fiche(r):
+    number=val(r,"1375-1056")
+    if not number:raise ValueError("Numéro de fiche manquant : "+rid(r))
+    d=date(r,"2-9")
+    m=re.fullmatch(r"(\d{4})(?:-(\d{2})(?:-\d{2})?)?",d)
+    h,p=markup(first(r,"2-4"))
+    return dict(id=rid(r),number=number,title=txt(r,"title"),date=d,year=int(m[1]) if m else None,month=int(m[2]) if m and m[2] else None,html=h,plain=p,images=images(r,"1375-1071"),genres=vals(r,"1375-1073"),themes=vals(r,"1375-1074"))
+def person(r):
+    surname=val(r,"2-1"); given=val(r,"2-18")
+    name=" ".join(x for x in [given,surname] if x) or txt(r,"title")
+    birth,death=date(r,"2-10"),date(r,"2-11")
+    dates=birth+" — "+death if birth and death else "Né(e) : "+birth if birth else "Décès : "+death if death else ""
+    return dict(id=rid(r),name=name,surname=surname or name,initials="".join(x[0].upper() for x in [given,surname] if x) or name[:1],bio=markup(first(r,"2-3"))[0],image=next(iter(images(r,"2-39")),""),dates=dates,categories=vals(r,"2-263"),gender=val(r,"2-20"),aliases=vals(r,"3-1009"))
+def place(r):
+    cat=first(r,"3-1068")
+    return dict(id=rid(r),title=txt(r,"title"),description=markup(first(r,"2-3"))[1],extended=markup(first(r,"2-4"))[1],category=value(cat),categoryId=cat.get("termConceptID","") if cat is not None else "",country=val(r,"1125-129"),city=val(r,"1375-1072"),address=val(r,"1387-1081"),district=val(r,"1387-1117"),geometry=[txt(child(d,"geo"),"wkt") for d in ds(r,"2-28") if child(d,"geo") is not None],images=images(r,"1375-1058"),fiches=[])
+def work(r,people,unresolved):
+    def names(k):
+        a=[]
+        for id in refs(r,[k]):
+            if id in people:a.append(people[id])
+            else:unresolved.add((rid(r),k,id))
+        return " ; ".join(a)
+    fs=files(r,"2-39")
+    video=[]
+    for k in ("2-38","3-1058"):
+        for d in ds(r,k):
+            video.extend(re.findall(r"(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:embed/|shorts/|watch\?[^\s\"<>]*?v=))([\w-]{11})(?![\w-])",rawmarkup(d)))
+    return dict(id=rid(r),type=WORKS[kind(r)],title=val(r,"2-1") or txt(r,"title"),creator=names("2-15"),year=worksdate(r),imageId=fs[0][1] if fs else "",videoIds=list(dict.fromkeys(video)),description=markup(first(r,"2-3"))[0],alternateTitle=val(r,"3-1009"),century=val(r,"1387-1085"),editor=names("3-1013"))
+def convert(data):
+    rawf=data["102"]; f=[fiche(r) for r in rawf]; f.sort(key=lambda x:(int(re.match(r"\d+",x["number"])[0]) if re.match(r"\d+",x["number"]) else 999999,x["number"],int(x["id"])))
+    p=[person(r) for r in data["10"]]; p.sort(key=lambda x:(x["surname"].casefold(),x["name"].casefold()))
+    l=[place(r) for r in data["12"]]; l.sort(key=lambda x:x["title"].casefold())
+    pd={x["id"]:x for x in p}; ld={x["id"]:x for x in l}; fd={x["id"]:x for x in f}
+    names={rid(r):txt(r,"title") for r in data["10"]}
+    unresolved=set(); works=[work(r,names,unresolved) for typ in WORKS for r in data[typ]]
+    wd={w["id"]:w for w in works}
+    rel=collections.defaultdict(list); byfiche=collections.defaultdict(list); links={k:[] for k in wd}
+    selected={"book":["1387-1075","1387-1109"],"film":["1387-1077"],"music":["1387-1078"]}
+    for r in rawf:
+        i=rid(r); row=fd[i]
+        for j in refs(r,["2-16","2-15"]):
+            if j in pd:rel[j].append(i);byfiche[i].append(j)
+        for j in refs(r,["9-78"]):
+            if j in ld:ld[j]["fiches"].append({"id":i,"title":row["title"]})
+        for typ,fields in selected.items():
+            for j in refs(r,fields):
+                if j in wd and wd[j]["type"]==typ:links[j].append({"id":i,"title":row["title"],"summary":row["html"],"url":"https://heurist.huma-num.fr/heurist/?db="+DB+"&recID="+i})
+    for x in l:x["fiches"].sort(key=lambda y:y["title"])
+    index={k:dict(**{a:pd[k][a] for a in ["name","surname","aliases","dates","bio"]},fiches=v) for k,v in rel.items()}
+    fperson={k:{a:fd[k][a] for a in ["number","title","date","html","images"]} for k in byfiche}
+    films=[w for w in works if w["type"]=="film"]; extra=[w for w in works if w["type"]!="film"]
+    def wl(rows):return {"source":"Heurist public — liens reconstruits depuis les fiches","records":{w["id"]:links[w["id"]] for w in rows}}
+    payload={"fiches/fiches.json":f,"fiches/personnes-index.json":{"people":index,"byFiche":dict(byfiche)},"personnes/personnes.json":p,"personnes/relations.json":dict(rel),"personnes/fiches.json":fperson,"altas-lieux/lieux.json":l,"barthotheque/films.json":{"records":films},"barthotheque/collections-v2.json":{"records":extra},"barthotheque/fiches-liees.json":wl(films),"barthotheque/fiches-liees-v2.json":wl(extra)}
+    return payload,unresolved
+def rows_for(path,payload):
+    if isinstance(payload,list):return {str(x["id"]):x for x in payload}
+    if path.endswith(("films.json","collections-v2.json")):return {str(x["id"]):x for x in payload["records"]}
+    if path=="fiches/personnes-index.json":return payload["people"]
+    if "fiches-liees" in path:return payload["records"]
+    return payload
+def summarize(payload,unresolved,root,out):
+    report=["## Synchronisation intégrale — simulation", "", "| Fichier | Avant | Candidat | Ajouts | Retraits | Modifiés |","| --- | ---: | ---: | ---: | ---: | ---: |"]
+    warnings=[]
+    for path,new in payload.items():
+        old=json.loads((root/path).read_text()); a=rows_for(path,old); b=rows_for(path,new); added=set(b)-set(a); removed=set(a)-set(b); changed={k for k in a.keys()&b.keys() if a[k]!=b[k]}
+        report.append(f"| {path} | {len(a)} | {len(b)} | {len(added)} | {len(removed)} | {len(changed)} |")
+        if len(removed)>max(3,len(a)*.1):warnings.append(f"{path}: retraits nombreux, vérifier l’export")
+        if isinstance(new,list) or path.endswith(("films.json","collections-v2.json")):
+            for field in ("html","bio","description","images","image","imageId","creator","year","videoIds","genres","themes","geometry"):
+                loss=[k for k in a.keys()&b.keys() if isinstance(a[k],dict) and a[k].get(field) and not b[k].get(field)]
+                if loss:warnings.append(f"{path} : {len(loss)} pertes de champ {field} (IDs {', '.join(sorted(loss)[:12])})")
+        d=out/path;d.parent.mkdir(parents=True,exist_ok=True);d.write_text(json.dumps(new,ensure_ascii=False,indent=2)+"\n")
+    report+=["","### Relations recalculées"]
+    for path in ["personnes/relations.json","barthotheque/fiches-liees.json","barthotheque/fiches-liees-v2.json"]:
+        a=rows_for(path,json.loads((root/path).read_text()));b=rows_for(path,payload[path])
+        def edges(m):return {(k,str(v.get("id")) if isinstance(v,dict) else str(v)) for k,vs in m.items() for v in vs}
+        ae,be=edges(a),edges(b)
+        report.append(f"- {path} : {len(ae)} → {len(be)} liens (+{len(be-ae)}, −{len(ae-be)}).")
+    ap=json.loads((root/"altas-lieux/lieux.json").read_text())
+    ae={(x["id"],f["id"]) for x in ap for f in x["fiches"]};be={(x["id"],f["id"]) for x in payload["altas-lieux/lieux.json"] for f in x["fiches"]}
+    report.append(f"- Lieux : {len(ae)} → {len(be)} liens (+{len(be-ae)}, −{len(ae-be)}).")
+    hierarchy=(root/"fiches/hierarchie.js").read_text()
+    vocab=json.loads(hierarchy.split("window.ArchiHierarchy=",1)[1].strip().rstrip(";"))
+    for key,k in [("genre","genres"),("theme","themes")]:
+        known={x["raw"] for x in vocab[key]["nodes"]}
+        used={v for f in payload["fiches/fiches.json"] for v in f[k]}
+        unknown=used-known
+        report.append(f"- Taxonomie {key} : {len(used)} libellés utilisés, {len(unknown)} absents du vocabulaire local (contrôle requis).")
+    report+=["","### Témoins"]
+    for path,i in [("altas-lieux/lieux.json","2621"),("personnes/personnes.json","2791"),("barthotheque/films.json","3367")]:
+        old=rows_for(path,json.loads((root/path).read_text())); new=rows_for(path,payload[path])
+        relevant=["description"] if i=="2621" else ["image"] if i=="2791" else []
+        state="absent" if i not in new else "présent"
+        diff=", ".join(k for k in relevant if old.get(i,{}).get(k)!=new.get(i,{}).get(k))
+        report.append(f"- {i} : {state}"+(f" ; modification : {diff}" if diff else ""))
+    report+=["","### Contrôles à examiner",f"- {len(unresolved)} références d’auteur/éditeur hors des personnes publiques (nom non réinjecté)."]
+    report += ["- "+w for w in warnings] or ["- Aucune perte de champ détectée."]
+    report+=["","Aucun fichier source du dépôt n’a été modifié. Les candidats sont locaux au runner."]
+    return "\n".join(report)+"\n"
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument("--root",type=Path,default=ROOT);parser.add_argument("--output",type=Path,required=True);args=parser.parse_args()
+    root=args.root.resolve();out=args.output.resolve()
+    if out==root or root in out.parents:raise ValueError("Sortie hors du dépôt obligatoire")
+    data={}
+    for typ,label in TYPES.items():
+        if data:time.sleep(5)
+        data[typ]=fetch(typ);print(f"{label} : {len(data[typ])} notices publiques, export complet",flush=True)
+    payload,unresolved=convert(data)
+    report=summarize(payload,unresolved,root,out)
+    (out/"rapport-sync.md").write_text(report,encoding="utf-8")
+    print(report,flush=True)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:f.write(report)
+if __name__=="__main__":main()
