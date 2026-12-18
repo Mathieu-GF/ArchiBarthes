@@ -18,7 +18,7 @@ def child(e,k): return next((x for x in e if tag(x)==k),None)
 def txt(e,k):
     x=child(e,k)
     return (x.text or "").strip() if x is not None else ""
-def value(e): return "".join(e.itertext()).strip() if e is not None else ""
+def value(e): return html.unescape("".join(e.itertext()).strip()) if e is not None else ""
 def ds(r,k): return [d for d in r if tag(d)=="detail" and d.get("conceptID")==k]
 def first(r,k): return next(iter(ds(r,k)),None)
 def val(r,k): return value(first(r,k))
@@ -66,14 +66,15 @@ def records(raw, typ):
     public_relations=[r for r in relations if r.get("visibility")=="public"]
     if not public_rows:raise ValueError(f"{typ}: aucune notice publique — arrêt de sécurité")
     return Export(public_rows,public_relations,len(rows)-len(public_rows),len(relations)-len(public_relations))
-def fetch(typ):
-    q=urlencode({"w":"a","db":DB,"q":"t:"+typ,"depth":"0","pubonly":"1","human_readable_names":"1","rev":"no","revexpand":"no"})
+def fetch_xml(query):
+    typ=query
+    q=urlencode({"w":"a","db":DB,"q":query,"depth":"0","pubonly":"1","human_readable_names":"1","rev":"no","revexpand":"no"})
     req=Request(BASE+"?"+q,headers={"User-Agent":"ArchiBarthes-Public-Sync/3.0","Accept":"application/xml,text/xml"})
     for n in range(3):
         try:
             with urlopen(req, timeout=90) as r: raw=r.read(50_000_001)
             if len(raw)>50_000_000: raise ValueError("XML trop volumineux")
-            return records(raw,typ)
+            return raw
         except HTTPError as e:
             if e.code not in (429,502,503,504) or n==2: raise RuntimeError(f"{typ}: HTTP {e.code}") from None
             wait=60; retry=e.headers.get("Retry-After","")
@@ -87,6 +88,39 @@ def fetch(typ):
         except (URLError,TimeoutError):
             if n==2: raise RuntimeError(f"{typ}: connexion impossible") from None
             time.sleep(20)
+
+
+def fetch(typ):return records(fetch_xml("t:"+typ),typ)
+
+def auxiliary_records(ids):
+    """Fetch the explicit public intermediate items referenced by bibliographic fields."""
+    ret=[]
+    for start in range(0,len(ids),20):
+        batch=ids[start:start+20]; q="ids:"+",".join(batch)
+        time.sleep(5)
+        root=ET.fromstring(fetch_xml(q))
+        db,query=child(root,"database"),child(root,"query")
+        if tag(root)!="hml" or any(tag(e).lower()=="error" for e in root.iter()) or db is None or value(db)!=DB or db.get("id")!="1387" or query is None or query.get("q")!=q or query.get("pubonly")!="1":
+            raise ValueError("Enveloppe XML des références intermédiaires non conforme")
+        count=txt(root,"resultCount");rc=txt(root,"recordCount"); container=child(root,"records")
+        allrows=[r for r in container if tag(r)=="record"] if container is not None else []
+        direct=[r for r in allrows if rid(r) in batch]
+        extra=[r for r in allrows if rid(r) not in batch]
+        if not count.isdigit() or len(direct)!=int(count) or (rc and (not rc.isdigit() or int(rc)!=len(allrows))) or any(kind(r)!="1" for r in extra):
+            raise ValueError("Export incomplet ou inattendu pour les références intermédiaires")
+        if len({rid(r) for r in allrows})!=len(allrows) or any(not r.get("visibility") for r in direct):raise ValueError("Identifiants ou visibilité intermédiaires non conformes")
+        ret.extend(r for r in direct if r.get("visibility")=="public")
+        ret.extend(r for r in extra if r.get("visibility")=="public")
+    print(f"Références intermédiaires : {len(ids)} IDs demandés ; {len(ret)} enregistrements publics réutilisables",flush=True)
+    return ret
+
+def bibliographic_intermediates(data):
+    ids=set()
+    workids={rid(r) for typ in WORKS for r in data[typ]}
+    for r in data["102"]:
+        ids.update(refs(r,["1387-1075","1387-1079","1387-1086","1387-1109"]))
+    return sorted((i for i in ids-workids if i.isdigit()),key=int)
+
 
 ALLOWED=set("p br em i strong b u sup sub ul ol li blockquote hr table tbody thead tr td th span a div".split())
 VOID={"br","hr"}
@@ -145,7 +179,8 @@ def files(r,k):
         f=child(d,"file")
         if f is None: raise ValueError(f"{rid(r)}: référence fichier non reconnue")
         url=txt(f,"url"); nonce=txt(f,"nonce") or parse_qs(urlparse(url).query).get("file",[""])[0]
-        if nonce: url="https://heurist.huma-num.fr/heurist/?db="+DB+"&file="+nonce
+        if not url and nonce: url="https://heurist.huma-num.fr/heurist/?db="+DB+"&file="+nonce
+        url=html.unescape(url)
         if not url.startswith(("https://","http://")):raise ValueError(f"{rid(r)}: URL fichier manquante")
         result.append((url,nonce))
     return list(dict.fromkeys(result))
@@ -156,16 +191,26 @@ def fiche(r):
     d=date(r,"2-9")
     m=re.fullmatch(r"(\d{4})(?:-(\d{2})(?:-\d{2})?)?",d)
     h,p=markup(first(r,"2-4"))
-    return dict(id=rid(r),number=number,title=txt(r,"title"),date=d,year=int(m[1]) if m else None,month=int(m[2]) if m and m[2] else None,html=h,plain=p,images=images(r,"1375-1071"),genres=vals(r,"1375-1073"),themes=vals(r,"1375-1074"))
+    return dict(id=rid(r),number=number,title=txt(r,"title"),date=d,year=int(m[1]) if m and 1968<=int(m[1])<=1980 else None,month=int(m[2]) if m and m[2] and 1968<=int(m[1])<=1980 else None,html=h,plain=p,images=images(r,"1375-1071"),genres=vals(r,"1375-1073"),themes=vals(r,"1375-1074"))
+PERSON_CATEGORIES={'2-5433': 'ÉCRIVAIN.E.S', '1375-6965': 'PERSONNAGES HISTORIQUES', '1387-7562': 'CERCLE DOMESTIQUE', '1375-6962': 'ARTISTES.musicien', '2-5434': 'INTELLECTUEL.LE.S, UNIVERSITAIRES', '1387-7318': "THÉOLOGIEN, HOMME D'ÉGLISE", '1375-7237': 'ÉTUDIANT.E.S', '1375-6963': 'ARTISTES.chanteur, chanteuse, artistes lyriques', '1387-7561': 'CERCLE FAMILIAL.frère et belle-famille', '1375-6967': 'AMI.E.S', '1375-6960': 'ARTISTES.peintre', '2-5436': 'MONDE POLITIQUE', '1387-7555': 'CERCLE FAMILIAL.parents', '1387-7556': 'CERCLE FAMILIAL.grands-parents', '1387-7557': 'CERCLE FAMILIAL.oncles et tantes', '1375-6961': 'ARTISTES.acteur, comédien', '1375-6930': 'GARÇONS.gigolos', '1375-6959': 'ARTISTES.cinéaste', '1387-7560': 'GARÇONS.amants', '2-5435': 'JOURNALISTES', '1375-6964': 'PERSONNALITÉS MÉDIATIQUES', '1387-7553': 'PHILOSOPHES', '1387-7554': 'GERANTS ET PATRONS (bars, discothèques, théâtres, etc.)', '1375-6929': 'ARTISTES', '1387-7558': 'GARÇONS', '1387-7559': 'GARÇONS.anonymes'}
+def person_categories(r):
+    return list(dict.fromkeys(PERSON_CATEGORIES.get(d.get("termConceptID"),value(d)) for d in ds(r,"2-263") if value(d)))
+def person_date(r,k):
+    raw=date(r,k)
+    if raw.startswith("{"):
+        d=json.loads(raw); stamp=d.get("timestamp",{}); a=d.get("start",{}).get("earliest"); b=d.get("end",{}).get("latest")
+        if stamp.get("in"):return ("vers " if stamp.get("circa") else "")+str(stamp["in"])
+        if a and b:return str(a)+"–"+str(b)
+    return raw
 def person(r):
     surname=val(r,"2-1"); given=val(r,"2-18")
     name=" ".join(x for x in [given,surname] if x) or txt(r,"title")
-    birth,death=date(r,"2-10"),date(r,"2-11")
+    birth,death=person_date(r,"2-10"),person_date(r,"2-11")
     dates=birth+" — "+death if birth and death else "Né(e) : "+birth if birth else "Décès : "+death if death else ""
-    return dict(id=rid(r),name=name,surname=surname or name,initials="".join(x[0].upper() for x in [given,surname] if x) or name[:1],bio=markup(first(r,"2-3"))[0],image=next(iter(images(r,"2-39")),""),dates=dates,categories=vals(r,"2-263"),gender=val(r,"2-20"),aliases=vals(r,"3-1009"))
+    return dict(id=rid(r),name=name,surname=surname or name,initials="".join(x[0].upper() for x in [given,surname] if x) or name[:1],bio=markup(first(r,"2-3"))[0],image=next(("https://heurist.huma-num.fr/heurist/?db="+DB+"&file="+n if n else u for u,n in files(r,"2-39")),""),dates=dates,categories=person_categories(r),gender=val(r,"2-20"),aliases=vals(r,"3-1009"))
 def place(r):
     cat=first(r,"3-1068")
-    return dict(id=rid(r),title=txt(r,"title"),description=markup(first(r,"2-3"))[1],extended=markup(first(r,"2-4"))[1],category=value(cat),categoryId=cat.get("termConceptID","") if cat is not None else "",country=val(r,"1125-129"),city=val(r,"1375-1072"),address=val(r,"1387-1081"),district=val(r,"1387-1117"),geometry=[txt(child(d,"geo"),"wkt") for d in ds(r,"2-28") if child(d,"geo") is not None],images=images(r,"1375-1058"),fiches=[])
+    return dict(id=rid(r),title=txt(r,"title"),description=markup(first(r,"2-3"))[1],extended=markup(first(r,"2-4"))[1],category=value(cat),categoryId=cat.get("termConceptID","") if cat is not None else "",country=val(r,"1125-129"),city=val(r,"1375-1072"),address=val(r,"1387-1081"),district=val(r,"1387-1117"),geometry=[w for d in ds(r,"2-28") for w in [txt(child(d,"geo"),"wkt") if child(d,"geo") is not None else txt(d,"wkt") or value(d)] if re.match(r"^(?:POINT|LINESTRING|POLYGON|MULTIPOINT|MULTILINESTRING|MULTIPOLYGON)\s*\(",w,re.I)],images=images(r,"1375-1058"),fiches=[])
 def work(r,people,unresolved):
     def names(k):
         a=[]
@@ -214,6 +259,21 @@ def convert(data):
             ld[j]["fiches"].append({"id":i,"title":row["title"]})
         if j in wd and not any(x["id"]==i for x in links[j]):
             links[j].append({"id":i,"title":row["title"],"summary":row["html"],"url":"https://heurist.huma-num.fr/heurist/?db="+DB+"&recID="+i})
+    # Les fiches peuvent pointer vers une partie d'œuvre (lettre, chapitre...)
+    # plutôt que vers le livre lui-même. Retrouver son livre public parent par
+    # les pointeurs explicites du record intermédiaire.
+    aux={rid(r):r for r in data.get("aux",[]) if kind(r)!="1"}
+    for r in rawf:
+        i=rid(r); row=fd[i]
+        for j in refs(r,["1387-1075","1387-1079","1387-1086","1387-1109"]):
+            if j not in aux:continue
+            rec=aux[j]
+            fields=[d.get("conceptID") for d in rec if tag(d)=="detail" and d.get("isRecordPointer","").lower()=="true"]
+            parents={k for k in refs(rec,fields) if k in wd and wd[k]["type"]=="book"}
+            if len(parents)!=1:continue
+            k=next(iter(parents))
+            if not any(x["id"]==i for x in links[k]):
+                links[k].append({"id":i,"title":row["title"],"summary":row["html"],"url":"https://heurist.huma-num.fr/heurist/?db="+DB+"&recID="+i})
     for x in l:x["fiches"].sort(key=lambda y:y["title"])
     index={k:dict(**{a:pd[k][a] for a in ["name","surname","aliases","dates","bio"]},fiches=v) for k,v in rel.items()}
     fperson={k:{a:fd[k][a] for a in ["number","title","date","html","images"]} for k in byfiche}
@@ -274,9 +334,10 @@ def main():
     for typ,label in TYPES.items():
         if data:time.sleep(5)
         data[typ]=fetch(typ);print(f"{label} : {len(data[typ])} notices publiques + {len(data[typ].relations)} relations natives publiques, {data[typ].excluded} notices et {data[typ].excluded_relations} relations non publiques écartées, export complet",flush=True)
+    data["aux"]=auxiliary_records(bibliographic_intermediates(data))
     payload,unresolved=convert(data)
     report=summarize(payload,unresolved,root,out)
-    visibility_report="\n### Visibilité des exports\n" + "\n".join(f"- {TYPES[typ]} : {len(rows)} notices publiques ; {rows.excluded} notices non publiques écartées, {rows.excluded_relations} relations non publiques écartées." for typ,rows in data.items()) + "\n"
+    visibility_report="\n### Visibilité des exports\n" + "\n".join(f"- {TYPES[typ]} : {len(rows)} notices publiques ; {rows.excluded} notices non publiques écartées, {rows.excluded_relations} relations non publiques écartées." for typ,rows in data.items() if typ in TYPES) + "\n"
     report+=visibility_report
     (out/"rapport-sync.md").write_text(report,encoding="utf-8")
     print(report,flush=True)
