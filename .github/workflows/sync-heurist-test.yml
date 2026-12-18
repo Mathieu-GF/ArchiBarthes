@@ -99,7 +99,23 @@ jobs:
                   raise ValueError("Export XML inattendu ou erreur Heurist")
               container = root if tag(root) == "records" else child(root, "records")
               if container is None:
-                  raise ValueError("Conteneur records absent")
+                  # Heurist omet <records> lorsqu'aucune notice publique
+                  # ne correspond à la requête ; valider son enveloppe.
+                  db = child(root, "database")
+                  query = child(root, "query")
+                  if (
+                      tag(root) == "hml"
+                      and txt(root, "resultCount") == "0"
+                      and db is not None
+                      and (db.text or "").strip() == "GrandFichier_RB"
+                      and db.get("id") == "1387"
+                      and query is not None
+                      and query.get("q") == "ids:" + rid
+                      and query.get("pubonly") == "1"
+                      and not any(tag(e) == "record" for e in root.iter())
+                  ):
+                      return []
+                  raise ValueError("Conteneur records absent sans résultat nul attesté")
               return [e for e in container if tag(e) == "record"]
 
           def inspect(rid, expected=None, hidden=False):
