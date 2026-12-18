@@ -29,6 +29,9 @@ def kind(r):
     return t.get("id","") if t is not None else ""
 def refs(r, fields):
     return list(dict.fromkeys((txt(child(d,"record"),"id") if child(d,"record") is not None else value(d)) for k in fields for d in ds(r,k) if d.get("isRecordPointer","").lower()=="true"))
+class Export(list):
+    def __init__(self,rows,relations):
+        super().__init__(rows);self.relations=relations
 def records(raw, typ):
     root=ET.fromstring(raw)
     if tag(root)!="hml" or any(tag(e).lower()=="error" for e in root.iter()): raise ValueError(f"{typ}: XML inattendu")
@@ -38,14 +41,21 @@ def records(raw, typ):
     count=txt(root,"resultCount")
     if not count.isdigit(): raise ValueError(f"{typ}: resultCount absent")
     container=child(root,"records")
-    rows=[] if container is None else [x for x in container if tag(x)=="record"]
-    if len(rows)!=int(count): raise ValueError(f"{typ}: export incomplet ({len(rows)}/{count})")
+    allrows=[] if container is None else [x for x in container if tag(x)=="record"]
+    rows=[r for r in allrows if kind(r)==typ]
+    relations=[r for r in allrows if kind(r)=="1"]
+    # Heurist sépare resultCount (notices demandées) et recordCount
+    # (notices + enregistrements natifs de relation, depth=0.5).
+    if len(rows)!=int(count): raise ValueError(f"{typ}: export incomplet ({len(rows)}/{count} notices du type demandé ; {len(allrows)} enregistrements au total)")
     if not rows: raise ValueError(f"{typ}: collection vide — arrêt de sécurité")
-    if txt(root,"recordCount") and txt(root,"recordCount")!=count: raise ValueError(f"{typ}: recordCount incohérent")
-    if any(r.get("visibility")!="public" or kind(r)!=typ or not rid(r).isdigit() for r in rows):
-        raise ValueError(f"{typ}: visibilité/type/ID non conformes")
-    if len({rid(r) for r in rows})!=len(rows): raise ValueError(f"{typ}: doublons")
-    return rows
+    rc=txt(root,"recordCount")
+    if rc and (not rc.isdigit() or int(rc)!=len(allrows)): raise ValueError(f"{typ}: recordCount incohérent")
+    if len(rows)+len(relations)!=len(allrows):
+        raise ValueError(f"{typ}: types supplémentaires inattendus : {dict(collections.Counter(kind(r) for r in allrows if kind(r) not in (typ,'1')))}")
+    if any(r.get("visibility")!="public" or not rid(r).isdigit() for r in allrows):
+        raise ValueError(f"{typ}: visibilité/ID non conformes")
+    if len({rid(r) for r in allrows})!=len(allrows): raise ValueError(f"{typ}: doublons")
+    return Export(rows,relations)
 def fetch(typ):
     q=urlencode({"w":"a","db":DB,"q":"t:"+typ,"depth":"0","pubonly":"1","human_readable_names":"1","rev":"no","revexpand":"no"})
     req=Request(BASE+"?"+q,headers={"User-Agent":"ArchiBarthes-Public-Sync/3.0","Accept":"application/xml,text/xml"})
@@ -178,6 +188,22 @@ def convert(data):
         for typ,fields in selected.items():
             for j in refs(r,fields):
                 if j in wd and wd[j]["type"]==typ:links[j].append({"id":i,"title":row["title"],"summary":row["html"],"url":"https://heurist.huma-num.fr/heurist/?db="+DB+"&recID="+i})
+    # Les relations natives (type 1) sont parfois jointes aux exports.
+    # Ne retenir que les liens dont les DEUX notices sont publiques.
+    native={rid(r):r for rows in data.values() for r in getattr(rows,"relations",[])}
+    for r in native.values():
+        a=refs(r,["2-7"]);b=refs(r,["2-5"])
+        if len(a)!=1 or len(b)!=1:continue
+        i,j=a[0],b[0]
+        if i not in fd and j in fd:i,j=j,i
+        if i not in fd:continue
+        row=fd[i]
+        if j in pd and i not in rel[j]:
+            rel[j].append(i);byfiche[i].append(j)
+        if j in ld and not any(x["id"]==i for x in ld[j]["fiches"]):
+            ld[j]["fiches"].append({"id":i,"title":row["title"]})
+        if j in wd and not any(x["id"]==i for x in links[j]):
+            links[j].append({"id":i,"title":row["title"],"summary":row["html"],"url":"https://heurist.huma-num.fr/heurist/?db="+DB+"&recID="+i})
     for x in l:x["fiches"].sort(key=lambda y:y["title"])
     index={k:dict(**{a:pd[k][a] for a in ["name","surname","aliases","dates","bio"]},fiches=v) for k,v in rel.items()}
     fperson={k:{a:fd[k][a] for a in ["number","title","date","html","images"]} for k in byfiche}
@@ -237,7 +263,7 @@ def main():
     data={}
     for typ,label in TYPES.items():
         if data:time.sleep(5)
-        data[typ]=fetch(typ);print(f"{label} : {len(data[typ])} notices publiques, export complet",flush=True)
+        data[typ]=fetch(typ);print(f"{label} : {len(data[typ])} notices publiques + {len(data[typ].relations)} relations natives, export complet",flush=True)
     payload,unresolved=convert(data)
     report=summarize(payload,unresolved,root,out)
     (out/"rapport-sync.md").write_text(report,encoding="utf-8")
