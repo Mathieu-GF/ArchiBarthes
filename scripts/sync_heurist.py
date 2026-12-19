@@ -185,13 +185,30 @@ def files(r,k):
         result.append((url,nonce))
     return list(dict.fromkeys(result))
 def images(r,k):return [url for url,_ in files(r,k)]
-def fiche(r):
+def single_value(r,concept):
+    names=vals(r,concept)
+    if len(names)>1:raise ValueError(f"{rid(r)}: plusieurs valeurs pour {concept}")
+    return names[0] if names else ""
+
+def archive_id(r):
+    ids=refs(r,["3-1006"])
+    if len(ids)>1:raise ValueError(f"{rid(r)}: plusieurs cotes d'origine")
+    return ids[0] if ids and ids[0].isdigit() else ""
+
+def documentary_nature(r):
+    return single_value(r,"1387-1118")
+
+def fiche(r,archives=None):
+    archives=archives or {}
+    aid=archive_id(r)
+    archive=archives.get(aid)
+    atitle=txt(archive,"title") if archive is not None else ""
     number=val(r,"1375-1056")
     if not number:raise ValueError("Numéro de fiche manquant : "+rid(r))
     d=date(r,"2-9")
     m=re.fullmatch(r"(\d{4})(?:-(\d{2})(?:-\d{2})?)?",d)
     h,p=markup(first(r,"2-4"))
-    return dict(id=rid(r),number=number,title=txt(r,"title"),date=d,year=int(m[1]) if m and 1968<=int(m[1])<=1980 else None,month=int(m[2]) if m and m[2] and 1968<=int(m[1])<=1980 else None,html=h,plain=p,images=images(r,"1375-1071"),genres=vals(r,"1375-1073"),themes=vals(r,"1375-1074"))
+    return dict(id=rid(r),number=number,title=txt(r,"title"),date=d,year=int(m[1]) if m and 1968<=int(m[1])<=1980 else None,month=int(m[2]) if m and m[2] and 1968<=int(m[1])<=1980 else None,nature=documentary_nature(r),dateOrigin=single_value(r,"1387-1119"),alternativeNumber=single_value(r,"1387-1087"),archiveId=aid if atitle else "",archiveTitle=atitle,html=h,plain=p,images=images(r,"1375-1071"),genres=vals(r,"1375-1073"),themes=vals(r,"1375-1074"))
 PERSON_CATEGORIES={'2-5433': 'ÉCRIVAIN.E.S', '1375-6965': 'PERSONNAGES HISTORIQUES', '1387-7562': 'CERCLE DOMESTIQUE', '1375-6962': 'ARTISTES.musicien', '2-5434': 'INTELLECTUEL.LE.S, UNIVERSITAIRES', '1387-7318': "THÉOLOGIEN, HOMME D'ÉGLISE", '1375-7237': 'ÉTUDIANT.E.S', '1375-6963': 'ARTISTES.chanteur, chanteuse, artistes lyriques', '1387-7561': 'CERCLE FAMILIAL.frère et belle-famille', '1375-6967': 'AMI.E.S', '1375-6960': 'ARTISTES.peintre', '2-5436': 'MONDE POLITIQUE', '1387-7555': 'CERCLE FAMILIAL.parents', '1387-7556': 'CERCLE FAMILIAL.grands-parents', '1387-7557': 'CERCLE FAMILIAL.oncles et tantes', '1375-6961': 'ARTISTES.acteur, comédien', '1375-6930': 'GARÇONS.gigolos', '1375-6959': 'ARTISTES.cinéaste', '1387-7560': 'GARÇONS.amants', '2-5435': 'JOURNALISTES', '1375-6964': 'PERSONNALITÉS MÉDIATIQUES', '1387-7553': 'PHILOSOPHES', '1387-7554': 'GERANTS ET PATRONS (bars, discothèques, théâtres, etc.)', '1375-6929': 'ARTISTES', '1387-7558': 'GARÇONS', '1387-7559': 'GARÇONS.anonymes'}
 def person_categories(r):
     return list(dict.fromkeys(PERSON_CATEGORIES.get(d.get("termConceptID"),value(d)) for d in ds(r,"2-263") if value(d)))
@@ -225,7 +242,8 @@ def work(r,people,unresolved):
             video.extend(re.findall(r"(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:embed/|shorts/|watch\?[^\s\"<>]*?v=))([\w-]{11})(?![\w-])",rawmarkup(d)))
     return dict(id=rid(r),type=WORKS[kind(r)],title=val(r,"2-1") or txt(r,"title"),creator=names("2-15"),year=worksdate(r),imageId=fs[0][1] if fs else "",videoIds=list(dict.fromkeys(video)),description=markup(first(r,"2-3"))[0],alternateTitle=val(r,"3-1009"),century=val(r,"1387-1085"),editor=names("3-1013"))
 def convert(data):
-    rawf=data["102"]; f=[fiche(r) for r in rawf]; f.sort(key=lambda x:(int(re.match(r"\d+",x["number"])[0]) if re.match(r"\d+",x["number"]) else 999999,x["number"],int(x["id"])))
+    archives={rid(r):r for r in data.get("aux",[]) if kind(r)!="1" and r.get("visibility")=="public"}
+    rawf=data["102"]; f=[fiche(r,archives) for r in rawf]; f.sort(key=lambda x:(int(re.match(r"\d+",x["number"])[0]) if re.match(r"\d+",x["number"]) else 999999,x["number"],int(x["id"])))
     p=[person(r) for r in data["10"]]; p.sort(key=lambda x:(x["surname"].casefold(),x["name"].casefold()))
     l=[place(r) for r in data["12"]]; l.sort(key=lambda x:x["title"].casefold())
     pd={x["id"]:x for x in p}; ld={x["id"]:x for x in l}; fd={x["id"]:x for x in f}
@@ -242,7 +260,7 @@ def convert(data):
             if j in ld:ld[j]["fiches"].append({"id":i,"title":row["title"]})
         for typ,fields in selected.items():
             for j in refs(r,fields):
-                if j in wd and wd[j]["type"]==typ:links[j].append({"id":i,"title":row["title"],"summary":row["html"],"url":"https://heurist.huma-num.fr/heurist/?db="+DB+"&recID="+i})
+                if j in wd and wd[j]["type"]==typ:links[j].append({"id":i,"title":row["title"],"number":row["number"],"date":row["date"],"nature":row["nature"],"dateOrigin":row["dateOrigin"],"alternativeNumber":row["alternativeNumber"],"archiveId":row["archiveId"],"archiveTitle":row["archiveTitle"],"summary":row["html"],"url":"https://heurist.huma-num.fr/heurist/?db="+DB+"&recID="+i})
     # Les relations natives (type 1) sont parfois jointes aux exports.
     # Ne retenir que les liens dont les DEUX notices sont publiques.
     native={rid(r):r for rows in data.values() for r in getattr(rows,"relations",[])}
@@ -258,7 +276,7 @@ def convert(data):
         if j in ld and not any(x["id"]==i for x in ld[j]["fiches"]):
             ld[j]["fiches"].append({"id":i,"title":row["title"]})
         if j in wd and not any(x["id"]==i for x in links[j]):
-            links[j].append({"id":i,"title":row["title"],"summary":row["html"],"url":"https://heurist.huma-num.fr/heurist/?db="+DB+"&recID="+i})
+            links[j].append({"id":i,"title":row["title"],"number":row["number"],"date":row["date"],"nature":row["nature"],"dateOrigin":row["dateOrigin"],"alternativeNumber":row["alternativeNumber"],"archiveId":row["archiveId"],"archiveTitle":row["archiveTitle"],"summary":row["html"],"url":"https://heurist.huma-num.fr/heurist/?db="+DB+"&recID="+i})
     # Les fiches peuvent pointer vers une partie d'œuvre (lettre, chapitre...)
     # plutôt que vers le livre lui-même. Retrouver son livre public parent par
     # les pointeurs explicites du record intermédiaire.
@@ -273,10 +291,10 @@ def convert(data):
             if len(parents)!=1:continue
             k=next(iter(parents))
             if not any(x["id"]==i for x in links[k]):
-                links[k].append({"id":i,"title":row["title"],"summary":row["html"],"url":"https://heurist.huma-num.fr/heurist/?db="+DB+"&recID="+i})
+                links[k].append({"id":i,"title":row["title"],"number":row["number"],"date":row["date"],"nature":row["nature"],"dateOrigin":row["dateOrigin"],"alternativeNumber":row["alternativeNumber"],"archiveId":row["archiveId"],"archiveTitle":row["archiveTitle"],"summary":row["html"],"url":"https://heurist.huma-num.fr/heurist/?db="+DB+"&recID="+i})
     for x in l:x["fiches"].sort(key=lambda y:y["title"])
     index={k:dict(**{a:pd[k][a] for a in ["name","surname","aliases","dates","bio"]},fiches=v) for k,v in rel.items()}
-    fperson={k:{a:fd[k][a] for a in ["number","title","date","html","images"]} for k in byfiche}
+    fperson={k:{a:fd[k][a] for a in ["number","title","date","nature","dateOrigin","alternativeNumber","archiveId","archiveTitle","html","images"]} for k in byfiche}
     films=[w for w in works if w["type"]=="film"]; extra=[w for w in works if w["type"]!="film"]
     def wl(rows):return {"source":"Heurist public — liens reconstruits depuis les fiches","records":{w["id"]:links[w["id"]] for w in rows}}
     payload={"fiches/fiches.json":f,"fiches/personnes-index.json":{"people":index,"byFiche":dict(byfiche)},"personnes/personnes.json":p,"personnes/relations.json":dict(rel),"personnes/fiches.json":fperson,"altas-lieux/lieux.json":l,"barthotheque/films.json":{"records":films},"barthotheque/collections-v2.json":{"records":extra},"barthotheque/fiches-liees.json":wl(films),"barthotheque/fiches-liees-v2.json":wl(extra)}
@@ -295,7 +313,7 @@ def summarize(payload,unresolved,root,out):
         report.append(f"| {path} | {len(a)} | {len(b)} | {len(added)} | {len(removed)} | {len(changed)} |")
         if len(removed)>max(3,len(a)*.1):warnings.append(f"{path}: retraits nombreux, vérifier l’export")
         if isinstance(new,list) or path.endswith(("films.json","collections-v2.json")):
-            for field in ("html","bio","description","images","image","imageId","creator","year","videoIds","genres","themes","geometry"):
+            for field in ("html","bio","description","images","image","imageId","creator","year","videoIds","genres","themes","geometry","nature","dateOrigin","alternativeNumber","archiveTitle"):
                 loss=[k for k in a.keys()&b.keys() if isinstance(a[k],dict) and a[k].get(field) and not b[k].get(field)]
                 if loss:warnings.append(f"{path} : {len(loss)} pertes de champ {field} (IDs {', '.join(sorted(loss)[:12])})")
         d=out/path;d.parent.mkdir(parents=True,exist_ok=True);d.write_text(json.dumps(new,ensure_ascii=False,indent=2)+"\n")
@@ -315,6 +333,18 @@ def summarize(payload,unresolved,root,out):
         used={v for f in payload["fiches/fiches.json"] for v in f[k]}
         unknown=used-known
         report.append(f"- Taxonomie {key} : {len(used)} libellés utilisés, {len(unknown)} absents du vocabulaire local (contrôle requis).")
+    report+=["","### Nature documentaire"]
+    counts=collections.Counter(f["nature"] or "(non renseignée)" for f in payload["fiches/fiches.json"])
+    for label,n in sorted(counts.items()):report.append(f"- {label} : {n}")
+    if len(counts)==1 and "(non renseignée)" in counts:report.append("- Attention : aucune nature documentaire exportée ; vérifier le concept du champ 1118.")
+    report+=["","### Origine de la datation et classement archivistique"]
+    fs=payload["fiches/fiches.json"]
+    for field in ("dateOrigin","archiveTitle","alternativeNumber"):
+        report.append(f"**{field}**")
+        for label,n in sorted(collections.Counter(f[field] or "(non renseigné)" for f in fs).items()):
+            report.append(f"- {label} : {n}")
+    report.append(f"- Fiches datées sans origine : {sum(bool(f['date']) and not f['dateOrigin'] for f in fs)}")
+    report.append(f"- Fiches sans date mais avec origine : {sum(not f['date'] and bool(f['dateOrigin']) for f in fs)}")
     report+=["","### Témoins"]
     for path,i in [("altas-lieux/lieux.json","2621"),("personnes/personnes.json","2791"),("barthotheque/films.json","3367")]:
         old=rows_for(path,json.loads((root/path).read_text())); new=rows_for(path,payload[path])
@@ -334,7 +364,8 @@ def main():
     for typ,label in TYPES.items():
         if data:time.sleep(5)
         data[typ]=fetch(typ);print(f"{label} : {len(data[typ])} notices publiques + {len(data[typ].relations)} relations natives publiques, {data[typ].excluded} notices et {data[typ].excluded_relations} relations non publiques écartées, export complet",flush=True)
-    data["aux"]=auxiliary_records(bibliographic_intermediates(data))
+    archive_ids={archive_id(r) for r in data["102"]}-{""}
+    data["aux"]=auxiliary_records(sorted(set(bibliographic_intermediates(data))|archive_ids,key=int))
     payload,unresolved=convert(data)
     report=summarize(payload,unresolved,root,out)
     visibility_report="\n### Visibilité des exports\n" + "\n".join(f"- {TYPES[typ]} : {len(rows)} notices publiques ; {rows.excluded} notices non publiques écartées, {rows.excluded_relations} relations non publiques écartées." for typ,rows in data.items() if typ in TYPES) + "\n"
@@ -343,4 +374,14 @@ def main():
     print(report,flush=True)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:f.write(report)
+    # Garde-fou : le nettoyage éditorial a renseigné la quasi-totalité des
+    # datations. Une extraction défectueuse ne doit pas écraser ce travail.
+    if os.environ.get("PUBLISH","").lower()=="true":
+        fs=payload["fiches/fiches.json"]
+        dated=[f for f in fs if f["date"]]
+        if not any(f["archiveTitle"] for f in fs) or not any(f["nature"] for f in fs) or not any(f["alternativeNumber"] for f in fs):
+            raise ValueError("Publication bloquée : un champ archivistique attendu est absent de tout l’export.")
+        if dated and sum(bool(f["dateOrigin"]) for f in dated)<.9*len(dated):
+            raise ValueError("Publication bloquée : moins de 90 % des fiches datées ont une origine renseignée. Examiner la simulation.")
+
 if __name__=="__main__":main()
