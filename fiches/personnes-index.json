@@ -120,6 +120,7 @@
         "4825",
         "3475",
         "3580",
+        "5044",
         "5099"
       ]
     },
@@ -145,7 +146,8 @@
         "2209",
         "2436",
         "2445",
-        "2528"
+        "2528",
+        "5044"
       ]
     },
     "3350": {
@@ -241,7 +243,8 @@
         "3407",
         "3439",
         "3446",
-        "3580"
+        "3580",
+        "5044"
       ]
     },
     "2694": {
@@ -564,7 +567,8 @@
         "1927",
         "1928",
         "1929",
-        "1930"
+        "1930",
+        "5046"
       ]
     },
     "2775": {
@@ -615,7 +619,8 @@
         "2565",
         "3421",
         "3475",
-        "3580"
+        "3580",
+        "5043"
       ]
     },
     "2780": {
@@ -646,7 +651,8 @@
         "1929",
         "2039",
         "2248",
-        "2436"
+        "2436",
+        "5044"
       ]
     },
     "2783": {
@@ -2316,6 +2322,7 @@
       "fiches": [
         "1618",
         "3430",
+        "5032",
         "5089",
         "5103"
       ]
@@ -2858,6 +2865,26 @@
       "bio": "De nationalité franco-canadienne, autrice d'un mémoire dirigé par Roland Barthes sur les jurons Dire et Interdire, militante pour les droits des femmes et romancière.",
       "fiches": [
         "3638"
+      ]
+    },
+    "5033": {
+      "name": "Jules Michelet",
+      "surname": "Michelet",
+      "aliases": [],
+      "dates": "1798-10-22 — 1874-02-09",
+      "bio": "<p><span style=\"font-size: 12pt;\">Jules Michelet (1798-1874) est un historien français</span><span style=\"font-size: 12pt;\">, considéré comme l'un des plus grands du XIXe siècle. Il écrit des ouvrages historiques, ce qui donne naissance aux romans nationaux. </span></p>",
+      "fiches": [
+        "5032"
+      ]
+    },
+    "5045": {
+      "name": "(Le Brésilien) Paolo",
+      "surname": "Paolo",
+      "aliases": [],
+      "dates": "",
+      "bio": "anonyme",
+      "fiches": [
+        "5044"
       ]
     },
     "5152": {
@@ -4291,6 +4318,23 @@
     ],
     "4792": [
       "3034"
+    ],
+    "5032": [
+      "1621",
+      "5033"
+    ],
+    "5043": [
+      "2779"
+    ],
+    "5044": [
+      "2691",
+      "2781",
+      "2684",
+      "2678",
+      "5045"
+    ],
+    "5046": [
+      "2782"
     ],
     "5060": [
       "5152"

@@ -15,6 +15,75 @@
     "themes": []
   },
   {
+    "id": "5026",
+    "number": "0002",
+    "title": "Fiche non datée 0002 (circa 1970)",
+    "date": "{\"timestamp\":{\"in\":\"1970\",\"type\":\"s\",\"circa\":true},\"determination\":\"2\",\"estMinDate\":1970,\"estMaxDate\":1970}",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: center;\"><span style=\"text-decoration: underline;\"><span style=\"font-size: 12pt;\">COLLÈGE</span></span></p>",
+    "plain": "COLLÈGE",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=8269cbd31aff2ccf89d1f3fef3b881be3291e6ef"
+    ],
+    "genres": [],
+    "themes": []
+  },
+  {
+    "id": "5027",
+    "number": "0003",
+    "title": "Fiche non datée 0003 (circa 1979)",
+    "date": "{\"timestamp\":{\"in\":\"1979\",\"type\":\"s\",\"circa\":true},\"determination\":\"2\",\"estMinDate\":1979,\"estMaxDate\":1979}",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: center;\"><span style=\"text-decoration: underline;\"><span style=\"font-size: 12pt;\">carte postale reçue</span></span></p>",
+    "plain": "carte postale reçue",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=32347c461e5cdd29b47f1fa3c682c0d7f33442c1",
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=bc51b31a349cc8ce4ad44e7343fb0cb51692a068"
+    ],
+    "genres": [],
+    "themes": []
+  },
+  {
+    "id": "5028",
+    "number": "0004",
+    "title": "Fiche non datée 0004 (circa 1979)",
+    "date": "{\"timestamp\":{\"in\":\"1979\",\"type\":\"s\",\"circa\":true},\"determination\":\"2\",\"estMinDate\":1979,\"estMaxDate\":1979}",
+    "year": null,
+    "month": null,
+    "html": "<table>\n<tbody>\n<tr>\n<td>\n<p><span style=\"font-size: 12pt;\">Ascèse / ténuité</span></p>\n</td>\n<td>\n<p><span style=\"font-size: 12pt;\">Urt juillet 1979</span></p>\n</td>\n</tr>\n</tbody>\n</table>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">§ L’adieu aux arts de vivre<a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a></span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">(Art de vivre : ce qui se fait avec rien : l’anti-économique, le hors-économie. Exemple : le verre d’eau fraîche après la boue du café turc.)</span></p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> Les « arts de vivre » est une expression qu’emploie Roland Barthes à différentes endroits de son œuvre : elle fait partie de son « lexique » comme il le note dans le séminaire intitulé « Le Lexique de l’auteur » (LA, 209-215). L’art de vivre, au sens large, définit pour lui ce qui comble le sujet d’un menu plaisir, difficilement réductible à toute forme générale puisqu’il appartient en propre à chacun. C’est, s’il l’on veut, une forme très subtile qui consiste à agrémenter son quotidien par des petits rituels de plaisir (l’usage de certains objets, l’éclairage d’une pièce, l’organisation réglée d’une sortie, etc.). Datée de juillet 1979, cette fiche est une nouvelle ébauche de partie ou de paragraphe qui pourrait s’insérer dans le projet Vita Nova, dans la section « Ascèse » ou « Tas » (cf. notamment les fiches n°442 et n°1008).</span></p>",
+    "plain": "Ascèse / ténuité Urt juillet 1979 § L’adieu aux arts de vivre[1] (Art de vivre : ce qui se fait avec rien : l’anti-économique, le hors-économie. Exemple : le verre d’eau fraîche après la boue du café turc.) [1] Les « arts de vivre » est une expression qu’emploie Roland Barthes à différentes endroits de son œuvre : elle fait partie de son « lexique » comme il le note dans le séminaire intitulé « Le Lexique de l’auteur » (LA, 209-215). L’art de vivre, au sens large, définit pour lui ce qui comble le sujet d’un menu plaisir, difficilement réductible à toute forme générale puisqu’il appartient en propre à chacun. C’est, s’il l’on veut, une forme très subtile qui consiste à agrémenter son quotidien par des petits rituels de plaisir (l’usage de certains objets, l’éclairage d’une pièce, l’organisation réglée d’une sortie, etc.). Datée de juillet 1979, cette fiche est une nouvelle ébauche de partie ou de paragraphe qui pourrait s’insérer dans le projet Vita Nova, dans la section « Ascèse » ou « Tas » (cf. notamment les fiches n°442 et n°1008).",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=41096d075f32cfdd2995c36266ab150307449006"
+    ],
+    "genres": [
+      "CONSIDÉRATIONS"
+    ],
+    "themes": [
+      "[projet-Œuvre : plans, intertitres, sections]"
+    ]
+  },
+  {
+    "id": "5029",
+    "number": "0005",
+    "title": "Fiche non datée 0005",
+    "date": "",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: center;\"><u>Ennui</u></p>\n<p> </p>\n<p>- Roland, vous êtes malheureux ?</p>\n<p>- Je ne suis pas malheureux, je m’ennuie [parce que je suis avec vous]</p>\n<p> </p>\n<p>Rien ne ressemble plus sur mon visage à un air de malheur qu’un air d’ennui. C’est que pour moi l’ennui est un malheur.</p>\n<p> </p>",
+    "plain": "Ennui - Roland, vous êtes malheureux ? - Je ne suis pas malheureux, je m’ennuie [parce que je suis avec vous] Rien ne ressemble plus sur mon visage à un air de malheur qu’un air d’ennui. C’est que pour moi l’ennui est un malheur.",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=f8c1fd5c1e0cffd3da96dff0b325066ce36a0801"
+    ],
+    "genres": [
+      "(amis)"
+    ],
+    "themes": [
+      "[ennui]"
+    ]
+  },
+  {
     "id": "1719",
     "number": "0006",
     "title": "Fiche 0006 (1968)",
@@ -31,6 +100,50 @@
     ],
     "themes": [
       "[sensations]"
+    ]
+  },
+  {
+    "id": "5030",
+    "number": "0006",
+    "title": "Fiche non datée 0006 (circa 1979)",
+    "date": "{\"timestamp\":{\"in\":\"1979\",\"type\":\"s\",\"circa\":true},\"comment\":\"1979\",\"estMinDate\":1979,\"estMaxDate\":1979}",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Chroniques <em>Nouvel Observateur</em></span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">= les soubresauts du <u>vouloir-être-là</u> (« <em>interesse</em><a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a> »).</span></p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> On suppose que Barthes emploie ici le verbe latin i<em>ntersum, es, esse</em>, fui à l’infinitif : « être présent », « participer à », « être parmi ». Le sens s’éclaire alors de façon ironique : Barthes considère ses chroniques publiées dans <em>Le Nouvel Observateur</em> (du 18 décembre 1978 au 26 mars 1979) comme des réflexes d’appartenance au monde alors qu’il vise, au contraire, une philosophie de l’oisiveté, de la démission, du « Tas » comme rappelé dans la fiche précédente.</span></p>\n<p> </p>",
+    "plain": "Chroniques Nouvel Observateur = les soubresauts du vouloir-être-là (« interesse[1] »). [1] On suppose que Barthes emploie ici le verbe latin intersum, es, esse, fui à l’infinitif : « être présent », « participer à », « être parmi ». Le sens s’éclaire alors de façon ironique : Barthes considère ses chroniques publiées dans Le Nouvel Observateur (du 18 décembre 1978 au 26 mars 1979) comme des réflexes d’appartenance au monde alors qu’il vise, au contraire, une philosophie de l’oisiveté, de la démission, du « Tas » comme rappelé dans la fiche précédente.",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=3b1d0bc8296e47d4f937e4b7e8643d5665fcfb85"
+    ],
+    "genres": [
+      "(de livres, de travaux)",
+      "CONSIDÉRATIONS"
+    ],
+    "themes": [
+      "[critique, jugement]"
+    ]
+  },
+  {
+    "id": "5032",
+    "number": "0007.0008",
+    "title": "Fiche non datée 0007.0008 (1 Jul 1978 to 31 Jul 1978)",
+    "date": "{\"start\":{\"earliest\":\"1978-07-01\"},\"end\":{\"latest\":\"1978-07-31\"},\"comment\":\"1979\",\"estMinDate\":1978.0701,\"estMaxDate\":1978.0731}",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Je pourrais finalement imaginer (tout sur-moi vaincu) d’écrire des épisodes de ma vie – épisodes sincères – en me laissant aller à les écrire spontanément dans la manière de Proust. Ce serait une nouvelle forme d’écriture : non point pastiche – car sans ironie, sans distance et sans faire aucun effort pour reproduire les tics de la manière proustienne, mais aussi sans faire aucun effort pour éviter, refouler, congédier cette manière puisqu’elle lui appartient (puisqu’un autre l’a mise au point) et non point plagiat puisque certainement la conformité n’aurait aucune perfection et que de nombreux tics personnels viendraient recouper (ou couper) cette manière proustienne.</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Ce serait en somme <u>Imitation</u> (comme on dit <u>Imitation</u> <u>selon<a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a></u>…) car : 1) d’une part des époques, des civilisations ont admis que les écrivains se reproduisent entre eux, se copient – et même n’avaient aucune idée qu’il fallait faire autrement et se raidir sur des valeurs d’originalité ; 2) d’autre part, il y a bien dans Proust (dans sa figure) le principe d’un maître d’écriture : non d’un modèle stylistique, mais plutôt d’un guru de l’écrire (du vouloir-écrire) ; 3) Enfin, dans une sorte de vision apocalyptique, on peut imaginer que l’originalité, l’idiolectologie, la propriété de la manière vont être forcloses, périmées par la grégarité naissante qui se cherchera de nouvelles valeurs. Un nouveau moyen-âge commencerait, où il n’y aurait d’autre issue que de copier (ce que fit le moyen-âge, à la grande indignation de Michelet<a href=\"#_ftn2\" name=\"_ftnref2\">[2]</a>).</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Exemple : ce matin sur la plage presque déserte de Moulay Bousselham<a href=\"#_ftn3\" name=\"_ftnref3\">[3]</a>, rencontré deux garçons désœuvrés ; l’un me regardait intensément et continûment : il avait de jolis yeux, de belles dents, des cheveux frisés, mais un teint un peu brouillé, gâté par une barbe-duvet naissant. J’ai eu envie d’écrire : « il faudrait le nettoyer, comme s’il s’agissait d’un bibelot intéressant acheté à la brocante. »</span></p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> Tout cet argument sur l’imitation et la simulation est développé dans <em>La Préparation du Roman</em> (p. 247 et suivantes) : « Passer du lire amoureux à l’Écrire, ce serait faire surgir, décoller de l’Identification imaginaire au texte, à l’auteur aimé (celui qui a séduit), non pas ce qui est différent de lui (ce serait l’impasse : qu’il y a à faire un effort pour être original ; tout le monde sait que si on se met à écrire en voulant être original on n’y arrivera pas, n’est-ce pas, donc il ne s’agit pas du tout de ça), mais l’effort qui consiste à saisir ce qui en moi est différent de moi – tâche à quoi m’aide l’auteur que j’aime. Autrement dit, l’étranger adoré que je lis me pousse et me conduit à affirmer activement l’étranger qui est en moi, l’étranger que je suis pour moi. » (PR, 255).</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref2\" name=\"_ftn2\">[2]</a> Versant négatif de l’imitation et qui faisait l’indignation de Michelet comme le notait déjà Barthes en 1954 : « L’Histoire endormie produit pire que le néant : le radotage. Le Moyen Age devient vite une civilisation de copistes : dès 1300, l’architecture ne fait que se répéter à l’infini : plus de chants, plus de livres. Les églises se volent les unes les autres ; des marbres de Ravenne, on fait Aix-la-Chapelle ; la société́ entière reste prisonnière du premier et du dernier mot du Moyen Age : l’Imitation ». (Michelet par lui-même [1954], OC I, p. 330)</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref3\" name=\"_ftn3\">[3]</a> « Rencontre » de Moulay Bousselham qui permet de dater cette fiche du voyage marocain de juillet 1978 (cf. fiches n°315 et suivantes).</span></p>\n<p> </p>",
+    "plain": "Je pourrais finalement imaginer (tout sur-moi vaincu) d’écrire des épisodes de ma vie – épisodes sincères – en me laissant aller à les écrire spontanément dans la manière de Proust. Ce serait une nouvelle forme d’écriture : non point pastiche – car sans ironie, sans distance et sans faire aucun effort pour reproduire les tics de la manière proustienne, mais aussi sans faire aucun effort pour éviter, refouler, congédier cette manière puisqu’elle lui appartient (puisqu’un autre l’a mise au point) et non point plagiat puisque certainement la conformité n’aurait aucune perfection et que de nombreux tics personnels viendraient recouper (ou couper) cette manière proustienne. Ce serait en somme Imitation (comme on dit Imitation selon[1]…) car : 1) d’une part des époques, des civilisations ont admis que les écrivains se reproduisent entre eux, se copient – et même n’avaient aucune idée qu’il fallait faire autrement et se raidir sur des valeurs d’originalité ; 2) d’autre part, il y a bien dans Proust (dans sa figure) le principe d’un maître d’écriture : non d’un modèle stylistique, mais plutôt d’un guru de l’écrire (du vouloir-écrire) ; 3) Enfin, dans une sorte de vision apocalyptique, on peut imaginer que l’originalité, l’idiolectologie, la propriété de la manière vont être forcloses, périmées par la grégarité naissante qui se cherchera de nouvelles valeurs. Un nouveau moyen-âge commencerait, où il n’y aurait d’autre issue que de copier (ce que fit le moyen-âge, à la grande indignation de Michelet[2]). Exemple : ce matin sur la plage presque déserte de Moulay Bousselham[3], rencontré deux garçons désœuvrés ; l’un me regardait intensément et continûment : il avait de jolis yeux, de belles dents, des cheveux frisés, mais un teint un peu brouillé, gâté par une barbe-duvet naissant. J’ai eu envie d’écrire : « il faudrait le nettoyer, comme s’il s’agissait d’un bibelot intéressant acheté à la brocante. » [1] Tout cet argument sur l’imitation et la simulation est développé dans La Préparation du Roman (p. 247 et suivantes) : « Passer du lire amoureux à l’Écrire, ce serait faire surgir, décoller de l’Identification imaginaire au texte, à l’auteur aimé (celui qui a séduit), non pas ce qui est différent de lui (ce serait l’impasse : qu’il y a à faire un effort pour être original ; tout le monde sait que si on se met à écrire en voulant être original on n’y arrivera pas, n’est-ce pas, donc il ne s’agit pas du tout de ça), mais l’effort qui consiste à saisir ce qui en moi est différent de moi – tâche à quoi m’aide l’auteur que j’aime. Autrement dit, l’étranger adoré que je lis me pousse et me conduit à affirmer activement l’étranger qui est en moi, l’étranger que je suis pour moi. » (PR, 255). [2] Versant négatif de l’imitation et qui faisait l’indignation de Michelet comme le notait déjà Barthes en 1954 : « L’Histoire endormie produit pire que le néant : le radotage. Le Moyen Age devient vite une civilisation de copistes : dès 1300, l’architecture ne fait que se répéter à l’infini : plus de chants, plus de livres. Les églises se volent les unes les autres ; des marbres de Ravenne, on fait Aix-la-Chapelle ; la société́ entière reste prisonnière du premier et du dernier mot du Moyen Age : l’Imitation ». (Michelet par lui-même [1954], OC I, p. 330) [3] « Rencontre » de Moulay Bousselham qui permet de dater cette fiche du voyage marocain de juillet 1978 (cf. fiches n°315 et suivantes).",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=01ffd4f01649d1c72a430072b7a5659322db3533",
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=152d3f186ea7dfe3d6cc4eb372442bcab0f9c2ad",
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=8a2d1e3d63028c6dbe1169d28d0ee8e9824cae7a",
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=4de4bd98e1d51475837b76dd586aaf43a8eca6f4"
+    ],
+    "genres": [
+      "(sur la forme du projet-œuvre)",
+      "CONSIDÉRATIONS"
+    ],
+    "themes": [
+      "[imitation, modèle]",
+      "[projet-Œuvre : idées]"
     ]
   },
   {
@@ -53,6 +166,25 @@
     ]
   },
   {
+    "id": "5034",
+    "number": "0009",
+    "title": "Fiche non datée 0009 (circa 1968)",
+    "date": "{\"timestamp\":{\"in\":\"1968\",\"type\":\"s\",\"circa\":true},\"comment\":\"1979\",\"estMinDate\":1968,\"estMaxDate\":1968}",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Angleterre : viande rouge, sauce brune, pois très verts.</span></p>",
+    "plain": "Angleterre : viande rouge, sauce brune, pois très verts.",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=c4173c387ae378ff541240dda47b6703d4aa7a0b"
+    ],
+    "genres": [
+      "NOTATION"
+    ],
+    "themes": [
+      "Angleterre"
+    ]
+  },
+  {
     "id": "1721",
     "number": "0010",
     "title": "Fiche 0010 (13 Aug 1969)",
@@ -69,6 +201,25 @@
     ],
     "themes": [
       "[langage]"
+    ]
+  },
+  {
+    "id": "5036",
+    "number": "0010",
+    "title": "Fiche non datée 0010 (circa 1968)",
+    "date": "{\"timestamp\":{\"in\":\"1968\",\"type\":\"s\",\"circa\":true},\"comment\":\"1979\",\"estMinDate\":1968,\"estMaxDate\":1968}",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">(Londres). Dans la boutique du tobacconiste Sullivan Powell<a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a>, un très beau jeune homme anglais, aux cheveux longs, à la main soignée, (il est vrai accompagné d’une jeune femme) choisit une certaine taille de cigarettes orientales pour son fume-cigarettes.</span></p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> Barthes désigne le bureau de tabac à l’anglaise (<em>tobacconist</em>) et fait référence à la fameuse boutique de Sullivan &amp; Powell située sous la galerie marchande de Burlington Arcade à Londres. Fermée au début des années 90, elle était spécialisée dans les cigarettes faites à la main avec du tabac oriental.</span></p>",
+    "plain": "(Londres). Dans la boutique du tobacconiste Sullivan Powell[1], un très beau jeune homme anglais, aux cheveux longs, à la main soignée, (il est vrai accompagné d’une jeune femme) choisit une certaine taille de cigarettes orientales pour son fume-cigarettes. [1] Barthes désigne le bureau de tabac à l’anglaise (tobacconist) et fait référence à la fameuse boutique de Sullivan & Powell située sous la galerie marchande de Burlington Arcade à Londres. Fermée au début des années 90, elle était spécialisée dans les cigarettes faites à la main avec du tabac oriental.",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=decb92aab6c48694c73c808035af98d342a7e41b"
+    ],
+    "genres": [
+      "(voyage)"
+    ],
+    "themes": [
+      "[goût et distinction]"
     ]
   },
   {
@@ -91,6 +242,44 @@
     ]
   },
   {
+    "id": "5037",
+    "number": "0011",
+    "title": "Fiche non datée 0011 (13 Sep 1968)",
+    "date": "{\"timestamp\":{\"in\":\"1968-09-13\",\"type\":\"s\"},\"comment\":\"1979\",\"estMinDate\":1968.0913,\"estMaxDate\":1968.0913}",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Aéroport de Fontarrabie. Bruits d’enfants espagnols surénervés sillonnant un hall stupidement sonore. Bébé ne voulant pas lâcher une paire de lunettes. Énergie terrifiante des enfants. Car, si l’on peut dire, rien ne la limite que leur faiblesse ; n’était cette faiblesse, ils seraient le Mal absolu.</span></p>\n<p style=\"text-align: right;\"><span style=\"font-size: 12pt;\">13 septembre 1968<a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a></span></p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> Du 13 au 26 septembre 1968, Barthes se rend au Maroc depuis Urt. Il prend l’avion à l’aéroport de Saint-Sébastien sur la commune de Fontarrabie pour rejoindre Tanger après une escale à Malaga.</span></p>",
+    "plain": "Aéroport de Fontarrabie. Bruits d’enfants espagnols surénervés sillonnant un hall stupidement sonore. Bébé ne voulant pas lâcher une paire de lunettes. Énergie terrifiante des enfants. Car, si l’on peut dire, rien ne la limite que leur faiblesse ; n’était cette faiblesse, ils seraient le Mal absolu. 13 septembre 1968[1] [1] Du 13 au 26 septembre 1968, Barthes se rend au Maroc depuis Urt. Il prend l’avion à l’aéroport de Saint-Sébastien sur la commune de Fontarrabie pour rejoindre Tanger après une escale à Malaga.",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=1375171af2908b4f42fbdefa5982c9ca14259bc4"
+    ],
+    "genres": [
+      "(voyage)"
+    ],
+    "themes": [
+      "[le Mal]"
+    ]
+  },
+  {
+    "id": "5039",
+    "number": "0012",
+    "title": "Fiche non datée 0012 (circa 1968)",
+    "date": "{\"timestamp\":{\"in\":\"1968\",\"type\":\"s\",\"circa\":true},\"comment\":\"1979\",\"estMinDate\":1968,\"estMaxDate\":1968}",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Avion : tricherie dans l’art de vivre (qui a donné le <u>style</u> du « luxe » du voyage en avion ?).</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">« Confort » : sémantique du luxe (menus imprimés, champagnes, hôtesses, etc. ?) et existentialité de la misère : poiroter, n’être tenu au courant de rien, rester 10 minutes dans un car immobile, portes ouvertes au froid, etc., contestations de place.</span></p>",
+    "plain": "Avion : tricherie dans l’art de vivre (qui a donné le style du « luxe » du voyage en avion ?). « Confort » : sémantique du luxe (menus imprimés, champagnes, hôtesses, etc. ?) et existentialité de la misère : poiroter, n’être tenu au courant de rien, rester 10 minutes dans un car immobile, portes ouvertes au froid, etc., contestations de place.",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=9a46d17a6cdc17d819fe970b6ce73d7589a53c2a"
+    ],
+    "genres": [
+      "(avion, aéroport)"
+    ],
+    "themes": [
+      "[lieux]"
+    ]
+  },
+  {
     "id": "1723",
     "number": "0013",
     "title": "Fiche 0013 (17 Aug 1969)",
@@ -110,6 +299,45 @@
     ]
   },
   {
+    "id": "5040",
+    "number": "0013",
+    "title": "Fiche non datée 0013",
+    "date": "",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Avion (→ Casa<a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a>)</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">L’avion passe au-dessus de (on annonce) : Ambroise, Poitiers, Cognac. Cela donne <u>envie</u> de la France, de la campagne, de la province, d’une maison, d’un travail calme, de nourriture française, de <u>bourgeoisie</u>, d’histoire de France, etc.</span></p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> Il ne s’agit pas du même voyage marocain que dans la fiche précédente. Il est difficile à dater tant Barthes s’est rendu à de multiples reprises au Maroc et à Casablanca. Peut-être sommes-nous en 1969-1970, à une période où Barthes circule beaucoup sur le territoire marocain, durant son année d’enseignement à Rabat ? Peut-être sommes-nous en 1978, dans un contexte proche du voyage évoqué dans les fiches 315 et suivantes ? Il est difficile de trancher sans informations supplémentaires.</span></p>",
+    "plain": "Avion (→ Casa[1]) L’avion passe au-dessus de (on annonce) : Ambroise, Poitiers, Cognac. Cela donne envie de la France, de la campagne, de la province, d’une maison, d’un travail calme, de nourriture française, de bourgeoisie, d’histoire de France, etc. [1] Il ne s’agit pas du même voyage marocain que dans la fiche précédente. Il est difficile à dater tant Barthes s’est rendu à de multiples reprises au Maroc et à Casablanca. Peut-être sommes-nous en 1969-1970, à une période où Barthes circule beaucoup sur le territoire marocain, durant son année d’enseignement à Rabat ? Peut-être sommes-nous en 1978, dans un contexte proche du voyage évoqué dans les fiches 315 et suivantes ? Il est difficile de trancher sans informations supplémentaires.",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=b3e6c07179935f553b7e8f057283bd91e9399a20"
+    ],
+    "genres": [
+      "(avion, aéroport)"
+    ],
+    "themes": [
+      "[fantasme d'habiter]",
+      "[France et francité]"
+    ]
+  },
+  {
+    "id": "5041",
+    "number": "0014",
+    "title": "Fiche non datée 0014 (circa 1979)",
+    "date": "{\"timestamp\":{\"in\":\"1979\",\"type\":\"s\",\"circa\":true},\"estMinDate\":1979,\"estMaxDate\":1979}",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: justify;\">\n  <span style=\"font-size: 12pt;\">« Histoire de mes amis »\n  </span>\n</p>\n<p style=\"text-align: justify;\">\n  <span style=\"font-size: 12pt;\">« Journal de mes amis\n    <a href=\"#_ftn1\" name=\"_ftnref1\">[1]\n    </a> »\n  </span>\n</p>\n<hr>\n<p style=\"text-align: justify;\">\n  <span style=\"font-size: 10pt;\">\n    <a href=\"#_ftnref1\" name=\"_ftn1\">[1]\n    </a> À rapprocher de l’idée de livre « concis, sensible, essentiel sur les Amis » que Barthes esquisse dans la fiche n°601 du 18 août 1979.\n  </span>\n</p>",
+    "plain": "« Histoire de mes amis » « Journal de mes amis [1] » [1] À rapprocher de l’idée de livre « concis, sensible, essentiel sur les Amis » que Barthes esquisse dans la fiche n°601 du 18 août 1979.",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=bed0efe691f66c050c27fdd3153b95a007d0881d"
+    ],
+    "genres": [
+      "TITROLOGIE"
+    ],
+    "themes": [
+      "[idée de livre]"
+    ]
+  },
+  {
     "id": "1724",
     "number": "0015",
     "title": "Fiche 0015 (17 Aug 1969)",
@@ -124,6 +352,25 @@
     ],
     "genres": [],
     "themes": []
+  },
+  {
+    "id": "5042",
+    "number": "0015",
+    "title": "Fiche non datée 0015 (circa 1975)",
+    "date": "{\"timestamp\":{\"in\":\"1975\",\"type\":\"s\",\"circa\":true},\"estMinDate\":1975,\"estMaxDate\":1975}",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">« <u>Projet de film</u> »</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Atelier. Atelles. Copeaux qui tombent<a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a>.</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Mon Atelier. Infatué ? Au moyen-âge (atelier de X) : pas de valeur narcissique : reconnaissance d’une maîtrise ? Plutôt d’une <u>petite entreprise</u> – ici affectivo-intellectuelle.</span></p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> Association libre à partir de l’étymologie du mot « atelier », comme Barthes l’a déjà pratiquée dans Le Lexique de l’auteur quand il réflechissait au séminaire et aux ateliers de recherche pratiqués en petits groupes : « “Atelier” : mot un peu mythologique (prolétariat artisanal, mécanique, populisme de la recherche. Étymologie : astelle, éclat de bois, de assis : planche, ais →astula, astela → tas de bois → chantier où travaillent des charpentiers, des maçons → chantier). Je retiens : lieu parsemé de résidus, de scories de matériaux, les parties non nobles du matériau : ce qui tombe ; lieu défini par ce qui tombe, ce qui est « infonctionnel », les retombées : de bois, de savoir, etc. » (LA, 66).</span></p>\n<p> </p>",
+    "plain": "« Projet de film » Atelier. Atelles. Copeaux qui tombent[1]. Mon Atelier. Infatué ? Au moyen-âge (atelier de X) : pas de valeur narcissique : reconnaissance d’une maîtrise ? Plutôt d’une petite entreprise – ici affectivo-intellectuelle. [1] Association libre à partir de l’étymologie du mot « atelier », comme Barthes l’a déjà pratiquée dans Le Lexique de l’auteur quand il réflechissait au séminaire et aux ateliers de recherche pratiqués en petits groupes : « “Atelier” : mot un peu mythologique (prolétariat artisanal, mécanique, populisme de la recherche. Étymologie : astelle, éclat de bois, de assis : planche, ais →astula, astela → tas de bois → chantier où travaillent des charpentiers, des maçons → chantier). Je retiens : lieu parsemé de résidus, de scories de matériaux, les parties non nobles du matériau : ce qui tombe ; lieu défini par ce qui tombe, ce qui est « infonctionnel », les retombées : de bois, de savoir, etc. » (LA, 66).",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=1227f1147341885103c7fe01f46fccdd67983642"
+    ],
+    "genres": [
+      "(sur la forme d'un projet)"
+    ],
+    "themes": [
+      "[figure de l'écrivain]"
+    ]
   },
   {
     "id": "1725",
@@ -145,6 +392,26 @@
     ]
   },
   {
+    "id": "5043",
+    "number": "0016",
+    "title": "Fiche non datée 0016 (circa 1970)",
+    "date": "{\"timestamp\":{\"in\":\"1970\",\"type\":\"s\",\"circa\":true},\"estMinDate\":1970,\"estMaxDate\":1970}",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Amis</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">F[rançois] [Wahl] se plaignant que tous (de la jeune génération) le prennent pour le Père : mais c’est qu’il écoute sans rien dire (<em>alla psichanalitica</em>) et ne se mouille pas (par la rigueur de son écoute) ¹ le Phatique japonais<a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a>. </span></p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> Le silence froid et distancié de François Wahl, que Barthes identifie à l’écoute rigoureuse du psychanalyste, s’oppose au code de la communication interpersonnelle japonaise, qui privilégie toutes les ressources de ce que le linguiste Roman Jakobson appelle la communication phatique : ce sont toutes ces expressions, même minimales ou onomatopéiques, qui soutiennent, accompagnent, encouragent, renforcent la conversation quotidienne.</span></p>",
+    "plain": "Amis F[rançois] [Wahl] se plaignant que tous (de la jeune génération) le prennent pour le Père : mais c’est qu’il écoute sans rien dire (alla psichanalitica) et ne se mouille pas (par la rigueur de son écoute) ¹ le Phatique japonais[1]. [1] Le silence froid et distancié de François Wahl, que Barthes identifie à l’écoute rigoureuse du psychanalyste, s’oppose au code de la communication interpersonnelle japonaise, qui privilégie toutes les ressources de ce que le linguiste Roman Jakobson appelle la communication phatique : ce sont toutes ces expressions, même minimales ou onomatopéiques, qui soutiennent, accompagnent, encouragent, renforcent la conversation quotidienne.",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=b6eaab9e45130c83e95bd222aa3edd52cc81a4c3"
+    ],
+    "genres": [
+      "CONSIDÉRATIONS",
+      "(amis)"
+    ],
+    "themes": [
+      "[amis]"
+    ]
+  },
+  {
     "id": "1726",
     "number": "0017",
     "title": "Fiche 0017 (1 Nov 1969)",
@@ -161,6 +428,26 @@
     ],
     "themes": [
       "[mondanité]"
+    ]
+  },
+  {
+    "id": "5044",
+    "number": "0017",
+    "title": "Fiche non datée 0017 (circa 24 Apr 1975)",
+    "date": "{\"timestamp\":{\"in\":\"1975-04-24\",\"type\":\"s\",\"circa\":true},\"estMinDate\":1975.0424,\"estMaxDate\":1975.0424}",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Soirée chez Y[oussef]<a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a></span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">A[ndré] : crise d’hypocondrie (abcès et menace d’intervention, peur du cancer, etc.). Paul : malade, comme toujours, disparaissant pour dormir, sitôt qu’il a bâfré. Paolo le Brésilien : figure contractée, interminable, plainte sur sa déception de Paris, de l’Université. J[ean]-L[ouis] : brumeux, absent. Moi : état d’acédie. Seul Y[oussef] en hystérie de réception, au reste frustrée par le petit nombre des convives et leur état d’abattement.</span></p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> Le contexte de cette fiche renvoie à celle du 24 avril 1975 (fiche n°87).</span></p>",
+    "plain": "Soirée chez Y[oussef][1] A[ndré] : crise d’hypocondrie (abcès et menace d’intervention, peur du cancer, etc.). Paul : malade, comme toujours, disparaissant pour dormir, sitôt qu’il a bâfré. Paolo le Brésilien : figure contractée, interminable, plainte sur sa déception de Paris, de l’Université. J[ean]-L[ouis] : brumeux, absent. Moi : état d’acédie. Seul Y[oussef] en hystérie de réception, au reste frustrée par le petit nombre des convives et leur état d’abattement. [1] Le contexte de cette fiche renvoie à celle du 24 avril 1975 (fiche n°87).",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=51254f89546ef4db79debc4cf82c050467a4aa4a"
+    ],
+    "genres": [
+      "(amis)"
+    ],
+    "themes": [
+      "[amis]",
+      "ETATS D'ÂME, ÉTATS DU CORPS"
     ]
   },
   {
@@ -184,6 +471,25 @@
     ]
   },
   {
+    "id": "5046",
+    "number": "0018",
+    "title": "Fiche non datée 0018 (circa 1978)",
+    "date": "{\"timestamp\":{\"in\":\"1978\",\"type\":\"s\",\"circa\":true},\"estMinDate\":1978,\"estMaxDate\":1978}",
+    "year": null,
+    "month": null,
+    "html": "<p><span style=\"font-size: 12pt;\">[Hervé Duhamel]l</span></p>\n<p><span style=\"font-size: 12pt;\">Degrés</span></p>\n<p><span style=\"font-size: 12pt;\">1) Au premier abord, étant très beau, on en déduit qu’il est très Narcisse – se laisse aimer des garçons, est du côté de l’H[omosexualité]</span></p>\n<p><span style=\"font-size: 12pt;\">2) Mais non, on apprend qu’il est hétéro.</span></p>\n<p><span style=\"font-size: 12pt;\">3) Et puis, après bien des semaines, le surprenant de profil, je découvre qu’il a un visage tout à fait féminin, qu’il ferait un merveilleux travesti.</span></p>\n<p><span style=\"font-size: 12pt;\">(Tout cela n’est évidemment pas contradictoire)</span></p>",
+    "plain": "[Hervé Duhamel]l Degrés 1) Au premier abord, étant très beau, on en déduit qu’il est très Narcisse – se laisse aimer des garçons, est du côté de l’H[omosexualité] 2) Mais non, on apprend qu’il est hétéro. 3) Et puis, après bien des semaines, le surprenant de profil, je découvre qu’il a un visage tout à fait féminin, qu’il ferait un merveilleux travesti. (Tout cela n’est évidemment pas contradictoire)",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=ff29af1e07e8c65dad3e2c71a6878dea77d42807"
+    ],
+    "genres": [
+      "CONSIDÉRATIONS"
+    ],
+    "themes": [
+      "[désir, fétichisme, fantasme]"
+    ]
+  },
+  {
     "id": "1728",
     "number": "0019",
     "title": "Fiche 0019 (16 Nov 1969)",
@@ -200,6 +506,28 @@
     ],
     "themes": [
       "[langage]"
+    ]
+  },
+  {
+    "id": "5047",
+    "number": "0019",
+    "title": "Fiche non datée 0019 (circa 1970)",
+    "date": "{\"timestamp\":{\"in\":\"1970\",\"type\":\"s\",\"circa\":true},\"estMinDate\":1970,\"estMaxDate\":1970}",
+    "year": null,
+    "month": null,
+    "html": "<table>\n<tbody>\n<tr>\n<td>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\"><u>La poussette</u></span></p>\n</td>\n<td style=\"text-align: justify;\">\n<p><span style=\"font-size: 12pt;\">Notre France</span></p>\n</td>\n</tr>\n</tbody>\n</table>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Rappel d</span><span style=\"font-size: 12pt;\">’une scène à Paris : petit Français accompagnant sa femelle en train de tenter de propulser sa poussette à bébé à travers la rue Saint-Sulpice et brandissant son parapluie pour obliger  un <em>cappellone</em> en auto à stopper, à <u>céder le pas</u>, à <u>s’incliner</u> devant l’enfance, la Famille et l’autre restant muet, le Français frustré de sa harangue, se mettant à l’aboyer en roquet de façon à sortir  tout de même sa chanson-harangue.</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Pour le livre, reconstituer cette scène et la faire photographier (et d’autres) comme pour un photo-roman.</span></p>",
+    "plain": "La poussette Notre France Rappel d’une scène à Paris : petit Français accompagnant sa femelle en train de tenter de propulser sa poussette à bébé à travers la rue Saint-Sulpice et brandissant son parapluie pour obliger un cappellone en auto à stopper, à céder le pas, à s’incliner devant l’enfance, la Famille et l’autre restant muet, le Français frustré de sa harangue, se mettant à l’aboyer en roquet de façon à sortir tout de même sa chanson-harangue. Pour le livre, reconstituer cette scène et la faire photographier (et d’autres) comme pour un photo-roman.",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=7c6c26792c973dcb855d55955b9c11a5e4f3b246",
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=cdcd885cff9cb36af311476c65d1c6d6341b20a7"
+    ],
+    "genres": [
+      "(rue)"
+    ],
+    "themes": [
+      "[portraits sur le vif]",
+      "[projet-Œuvre : idées]",
+      "[famille : valeurs]"
     ]
   },
   {
@@ -220,6 +548,28 @@
     ],
     "themes": [
       "[téléphone]"
+    ]
+  },
+  {
+    "id": "5049",
+    "number": "0020",
+    "title": "Fiche non datée 0020 (18 Jul 1970)",
+    "date": "1970-07-18",
+    "year": 1970,
+    "month": 7,
+    "html": "<table>\n<tbody>\n<tr>\n<td>\n<p><span style=\"font-size: 12pt;\"><u>Musique</u></span></p>\n</td>\n<td>\n<p><span style=\"font-size: 12pt;\">Rabat 18 juillet<a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a></span></p>\n</td>\n</tr>\n</tbody>\n</table>\n<p> </p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Cette nuit, un Français, habitant sur la grande cour intérieur des immeubles, qui avait déjà râlé une fois, crie (et donc réveille tout le monde) pour faire cesser une musique en menaçant de la police :</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">1) Les Français mis hors d’eux-mêmes par la musique arable (toujours des histoires de musique)</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">2) râlant au niveau de l’immeuble : sensibilité, droit, langage phalanstérial.</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">3) Appel immédiat à la police (même s’il reste souvent virtuel). Sorte de rodomontade policière ; aucune pudeur quant à la police.</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Les Français et la Police. Fantasme policier de la France : l’invoquer / la honnir.</span></p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> Fiche qui date vraisemblablement de juillet 1970, lorsque Barthes séjournait au Maroc pour son année d’enseignement à l’université de Rabat.</span></p>",
+    "plain": "Musique Rabat 18 juillet[1] Cette nuit, un Français, habitant sur la grande cour intérieur des immeubles, qui avait déjà râlé une fois, crie (et donc réveille tout le monde) pour faire cesser une musique en menaçant de la police : 1) Les Français mis hors d’eux-mêmes par la musique arable (toujours des histoires de musique) 2) râlant au niveau de l’immeuble : sensibilité, droit, langage phalanstérial. 3) Appel immédiat à la police (même s’il reste souvent virtuel). Sorte de rodomontade policière ; aucune pudeur quant à la police. Les Français et la Police. Fantasme policier de la France : l’invoquer / la honnir. [1] Fiche qui date vraisemblablement de juillet 1970, lorsque Barthes séjournait au Maroc pour son année d’enseignement à l’université de Rabat.",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=50f83fcc121770533299582ef04b7be861bd34c2",
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=c00426311e38b0dc6595d1b7244cb2624d88e428"
+    ],
+    "genres": [
+      "(voyage)"
+    ],
+    "themes": [
+      "[musique]",
+      "[police]",
+      "[agression]"
     ]
   },
   {
@@ -455,6 +805,21 @@
     ]
   },
   {
+    "id": "5064",
+    "number": "0026",
+    "title": "Fiche non datée 0026",
+    "date": "",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">La Chaumette<a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a> : un semi – ou quasi travesti y vient, me dit G[uy] S[carpetta<a href=\"#_ftn2\" name=\"_ftnref2\">[2]</a>], qui me les montre, accompagné de sa mère, brune piquante et vulgaire. GS s’étonne (et s’indigne) de cette configuration. Pour moi, je m’étonne surtout de ceci : que le garçon ait exactement (visiblement copiée) la même coiffure que la mère. N’est-ce pas cela qui est dingue – et même un abîme de perversion ?</span></p>\n<p><br> </p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> Restaurant du 16ème arrondissement de Paris, fondé en 1934 et situé à quelques pas de la maison de la Radio.</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref2\" name=\"_ftn2\">[2]</a> Il s’agit vraisemblablement de Guy Scarpetta (Barthes n’utilise dans son manuscrit que les initiales « GS »), qui était alors un jeune écrivain maoïste, rédacteur à la revue <em>Art Press</em> depuis 1972 et avec qui Barthes s’était livré à un jeu d’échanges en forme de digression pour la revue Promesse en 1971 (« Digressions » [1971], OC III, 992-1003)</span></p>\n<p> </p>",
+    "plain": "La Chaumette[1] : un semi – ou quasi travesti y vient, me dit G[uy] S[carpetta[2]], qui me les montre, accompagné de sa mère, brune piquante et vulgaire. GS s’étonne (et s’indigne) de cette configuration. Pour moi, je m’étonne surtout de ceci : que le garçon ait exactement (visiblement copiée) la même coiffure que la mère. N’est-ce pas cela qui est dingue – et même un abîme de perversion ? [1] Restaurant du 16ème arrondissement de Paris, fondé en 1934 et situé à quelques pas de la maison de la Radio. [2] Il s’agit vraisemblablement de Guy Scarpetta (Barthes n’utilise dans son manuscrit que les initiales « GS »), qui était alors un jeune écrivain maoïste, rédacteur à la revue Art Press depuis 1972 et avec qui Barthes s’était livré à un jeu d’échanges en forme de digression pour la revue Promesse en 1971 (« Digressions » [1971], OC III, 992-1003)",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=c6e6d361fd73736ac1087ba48fc9f62036f7704b"
+    ],
+    "genres": [],
+    "themes": []
+  },
+  {
     "id": "1735",
     "number": "0027",
     "title": "Fiche 0027 (29 Dec 1969)",
@@ -513,6 +878,22 @@
       "[code]",
       "[Neutre]"
     ]
+  },
+  {
+    "id": "5067",
+    "number": "0028",
+    "title": "Fiche non datée 0028",
+    "date": "",
+    "year": null,
+    "month": null,
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Vie, aujourd’hui (du moins Paris, Saint-Germain) : hétéroclite absolu, valse de codes simultanés, superposition d’<u>états</u> opposés, car dans la même journée, on a : une phrase de Pompidou faisant la leçon aux grévistes du métro au nom de la <u>conscience</u><a href=\"#_ftn1\" name=\"_ftnref1\"><u>[1]</u></a> ; et le soir un Saint-Germain des Prés à la fois truffé de police et plein de petites agressions, de petits spectacles hystériques (c’est tout compte fait l’hystérie qui domine cette époque) : l’homme au rat (déclenchant ignoblement un rire général : de quoi les gens rient est toujours la chose la plus pénible), un exhibitionnisme du vêtement (jeune en salopette clownesque), une pauvresse à la mine théâtralement apitoyante :</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">En tout cela : assurance hystérico-narcissique (gens « mal élevés »), congé donné au <u>Neutre</u>, valorisation de toute <u>Marque</u>.</span></p>\n<hr>\n<p><a href=\"#_ftnref1\" name=\"_ftn1\">[<span style=\"font-size: 10pt;\">1]</span></a><span style=\"font-size: 10pt;\"> Le contexte indiqué par Barthes permet de dater précisément cette fiche au 8 octobre 1971. Alors que les conducteurs du métro parisien ont entamé une grève très suivie depuis le 5 octobre, le président Pompidou réagit au blocage de la métropole parisienne depuis le Salon de l’Automobile en déclarant qu’il « faudrait que chacun se mette en face de sa conscience et mesure l'abîme qui sépare certaines revendications des fatigues et des privations infligées à des millions d'utilisateurs. »  </span></p>\n<p> </p>\n<p> </p>\n<p> </p>",
+    "plain": "Vie, aujourd’hui (du moins Paris, Saint-Germain) : hétéroclite absolu, valse de codes simultanés, superposition d’états opposés, car dans la même journée, on a : une phrase de Pompidou faisant la leçon aux grévistes du métro au nom de la conscience[1] ; et le soir un Saint-Germain des Prés à la fois truffé de police et plein de petites agressions, de petits spectacles hystériques (c’est tout compte fait l’hystérie qui domine cette époque) : l’homme au rat (déclenchant ignoblement un rire général : de quoi les gens rient est toujours la chose la plus pénible), un exhibitionnisme du vêtement (jeune en salopette clownesque), une pauvresse à la mine théâtralement apitoyante : En tout cela : assurance hystérico-narcissique (gens « mal élevés »), congé donné au Neutre, valorisation de toute Marque. [1] Le contexte indiqué par Barthes permet de dater précisément cette fiche au 8 octobre 1971. Alors que les conducteurs du métro parisien ont entamé une grève très suivie depuis le 5 octobre, le président Pompidou réagit au blocage de la métropole parisienne depuis le Salon de l’Automobile en déclarant qu’il « faudrait que chacun se mette en face de sa conscience et mesure l'abîme qui sépare certaines revendications des fatigues et des privations infligées à des millions d'utilisateurs. »",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=8359f84962f8a5092750fb8c61472b7d3437a4ed",
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=f705add0da91ea8089e42d10ec666c5f36c3eea2"
+    ],
+    "genres": [],
+    "themes": []
   },
   {
     "id": "1736",

@@ -3256,6 +3256,45 @@
       "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=b2572aae71975523fa259679578294c892753d1a"
     ]
   },
+  "5032": {
+    "number": "0007.0008",
+    "title": "Fiche non datée 0007.0008 (1 Jul 1978 to 31 Jul 1978)",
+    "date": "{\"start\":{\"earliest\":\"1978-07-01\"},\"end\":{\"latest\":\"1978-07-31\"},\"comment\":\"1979\",\"estMinDate\":1978.0701,\"estMaxDate\":1978.0731}",
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Je pourrais finalement imaginer (tout sur-moi vaincu) d’écrire des épisodes de ma vie – épisodes sincères – en me laissant aller à les écrire spontanément dans la manière de Proust. Ce serait une nouvelle forme d’écriture : non point pastiche – car sans ironie, sans distance et sans faire aucun effort pour reproduire les tics de la manière proustienne, mais aussi sans faire aucun effort pour éviter, refouler, congédier cette manière puisqu’elle lui appartient (puisqu’un autre l’a mise au point) et non point plagiat puisque certainement la conformité n’aurait aucune perfection et que de nombreux tics personnels viendraient recouper (ou couper) cette manière proustienne.</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Ce serait en somme <u>Imitation</u> (comme on dit <u>Imitation</u> <u>selon<a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a></u>…) car : 1) d’une part des époques, des civilisations ont admis que les écrivains se reproduisent entre eux, se copient – et même n’avaient aucune idée qu’il fallait faire autrement et se raidir sur des valeurs d’originalité ; 2) d’autre part, il y a bien dans Proust (dans sa figure) le principe d’un maître d’écriture : non d’un modèle stylistique, mais plutôt d’un guru de l’écrire (du vouloir-écrire) ; 3) Enfin, dans une sorte de vision apocalyptique, on peut imaginer que l’originalité, l’idiolectologie, la propriété de la manière vont être forcloses, périmées par la grégarité naissante qui se cherchera de nouvelles valeurs. Un nouveau moyen-âge commencerait, où il n’y aurait d’autre issue que de copier (ce que fit le moyen-âge, à la grande indignation de Michelet<a href=\"#_ftn2\" name=\"_ftnref2\">[2]</a>).</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Exemple : ce matin sur la plage presque déserte de Moulay Bousselham<a href=\"#_ftn3\" name=\"_ftnref3\">[3]</a>, rencontré deux garçons désœuvrés ; l’un me regardait intensément et continûment : il avait de jolis yeux, de belles dents, des cheveux frisés, mais un teint un peu brouillé, gâté par une barbe-duvet naissant. J’ai eu envie d’écrire : « il faudrait le nettoyer, comme s’il s’agissait d’un bibelot intéressant acheté à la brocante. »</span></p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> Tout cet argument sur l’imitation et la simulation est développé dans <em>La Préparation du Roman</em> (p. 247 et suivantes) : « Passer du lire amoureux à l’Écrire, ce serait faire surgir, décoller de l’Identification imaginaire au texte, à l’auteur aimé (celui qui a séduit), non pas ce qui est différent de lui (ce serait l’impasse : qu’il y a à faire un effort pour être original ; tout le monde sait que si on se met à écrire en voulant être original on n’y arrivera pas, n’est-ce pas, donc il ne s’agit pas du tout de ça), mais l’effort qui consiste à saisir ce qui en moi est différent de moi – tâche à quoi m’aide l’auteur que j’aime. Autrement dit, l’étranger adoré que je lis me pousse et me conduit à affirmer activement l’étranger qui est en moi, l’étranger que je suis pour moi. » (PR, 255).</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref2\" name=\"_ftn2\">[2]</a> Versant négatif de l’imitation et qui faisait l’indignation de Michelet comme le notait déjà Barthes en 1954 : « L’Histoire endormie produit pire que le néant : le radotage. Le Moyen Age devient vite une civilisation de copistes : dès 1300, l’architecture ne fait que se répéter à l’infini : plus de chants, plus de livres. Les églises se volent les unes les autres ; des marbres de Ravenne, on fait Aix-la-Chapelle ; la société́ entière reste prisonnière du premier et du dernier mot du Moyen Age : l’Imitation ». (Michelet par lui-même [1954], OC I, p. 330)</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref3\" name=\"_ftn3\">[3]</a> « Rencontre » de Moulay Bousselham qui permet de dater cette fiche du voyage marocain de juillet 1978 (cf. fiches n°315 et suivantes).</span></p>\n<p> </p>",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=01ffd4f01649d1c72a430072b7a5659322db3533",
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=152d3f186ea7dfe3d6cc4eb372442bcab0f9c2ad",
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=8a2d1e3d63028c6dbe1169d28d0ee8e9824cae7a",
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=4de4bd98e1d51475837b76dd586aaf43a8eca6f4"
+    ]
+  },
+  "5043": {
+    "number": "0016",
+    "title": "Fiche non datée 0016 (circa 1970)",
+    "date": "{\"timestamp\":{\"in\":\"1970\",\"type\":\"s\",\"circa\":true},\"estMinDate\":1970,\"estMaxDate\":1970}",
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Amis</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">F[rançois] [Wahl] se plaignant que tous (de la jeune génération) le prennent pour le Père : mais c’est qu’il écoute sans rien dire (<em>alla psichanalitica</em>) et ne se mouille pas (par la rigueur de son écoute) ¹ le Phatique japonais<a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a>. </span></p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> Le silence froid et distancié de François Wahl, que Barthes identifie à l’écoute rigoureuse du psychanalyste, s’oppose au code de la communication interpersonnelle japonaise, qui privilégie toutes les ressources de ce que le linguiste Roman Jakobson appelle la communication phatique : ce sont toutes ces expressions, même minimales ou onomatopéiques, qui soutiennent, accompagnent, encouragent, renforcent la conversation quotidienne.</span></p>",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=b6eaab9e45130c83e95bd222aa3edd52cc81a4c3"
+    ]
+  },
+  "5044": {
+    "number": "0017",
+    "title": "Fiche non datée 0017 (circa 24 Apr 1975)",
+    "date": "{\"timestamp\":{\"in\":\"1975-04-24\",\"type\":\"s\",\"circa\":true},\"estMinDate\":1975.0424,\"estMaxDate\":1975.0424}",
+    "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Soirée chez Y[oussef]<a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a></span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">A[ndré] : crise d’hypocondrie (abcès et menace d’intervention, peur du cancer, etc.). Paul : malade, comme toujours, disparaissant pour dormir, sitôt qu’il a bâfré. Paolo le Brésilien : figure contractée, interminable, plainte sur sa déception de Paris, de l’Université. J[ean]-L[ouis] : brumeux, absent. Moi : état d’acédie. Seul Y[oussef] en hystérie de réception, au reste frustrée par le petit nombre des convives et leur état d’abattement.</span></p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> Le contexte de cette fiche renvoie à celle du 24 avril 1975 (fiche n°87).</span></p>",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=51254f89546ef4db79debc4cf82c050467a4aa4a"
+    ]
+  },
+  "5046": {
+    "number": "0018",
+    "title": "Fiche non datée 0018 (circa 1978)",
+    "date": "{\"timestamp\":{\"in\":\"1978\",\"type\":\"s\",\"circa\":true},\"estMinDate\":1978,\"estMaxDate\":1978}",
+    "html": "<p><span style=\"font-size: 12pt;\">[Hervé Duhamel]l</span></p>\n<p><span style=\"font-size: 12pt;\">Degrés</span></p>\n<p><span style=\"font-size: 12pt;\">1) Au premier abord, étant très beau, on en déduit qu’il est très Narcisse – se laisse aimer des garçons, est du côté de l’H[omosexualité]</span></p>\n<p><span style=\"font-size: 12pt;\">2) Mais non, on apprend qu’il est hétéro.</span></p>\n<p><span style=\"font-size: 12pt;\">3) Et puis, après bien des semaines, le surprenant de profil, je découvre qu’il a un visage tout à fait féminin, qu’il ferait un merveilleux travesti.</span></p>\n<p><span style=\"font-size: 12pt;\">(Tout cela n’est évidemment pas contradictoire)</span></p>",
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=ff29af1e07e8c65dad3e2c71a6878dea77d42807"
+    ]
+  },
   "5060": {
     "number": "0024",
     "title": "Fiche non datée 0024 (2 Oct 1972)",

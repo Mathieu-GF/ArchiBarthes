@@ -16,7 +16,12 @@
     "images": [
       "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=d4da6db36a29851de1a412d36e44684735a62136"
     ],
-    "fiches": []
+    "fiches": [
+      {
+        "id": "5034",
+        "title": "Fiche non datée 0009 (circa 1968)"
+      }
+    ]
   },
   {
     "id": "2935",
@@ -298,7 +303,12 @@
     "images": [
       "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=11e44dd51690679db62c4dfd1030adc495c81b52"
     ],
-    "fiches": []
+    "fiches": [
+      {
+        "id": "5037",
+        "title": "Fiche non datée 0011 (13 Sep 1968)"
+      }
+    ]
   },
   {
     "id": "2875",
@@ -3136,6 +3146,10 @@
       {
         "id": "1728",
         "title": "Fiche 0019 (16 Nov 1969)"
+      },
+      {
+        "id": "5036",
+        "title": "Fiche non datée 0010 (circa 1968)"
       }
     ]
   },
@@ -3602,6 +3616,10 @@
       {
         "id": "2019",
         "title": "Fiche 0324 (15 Jul 1978)"
+      },
+      {
+        "id": "5032",
+        "title": "Fiche non datée 0007.0008 (1 Jul 1978 to 31 Jul 1978)"
       }
     ]
   },
@@ -3978,6 +3996,10 @@
       {
         "id": "1904",
         "title": "Fiche 0208 (24 Apr 1978)"
+      },
+      {
+        "id": "5049",
+        "title": "Fiche non datée 0020 (18 Jul 1970)"
       }
     ]
   },
