@@ -2709,9 +2709,7 @@
       "bio": "Philosophe. Professeur au Collège de France, titulaire de la chaire d'histoire des systèmes de pensée (1970-1984).",
       "fiches": [
         "3508",
-        "3513",
-        "3623",
-        "3625"
+        "3513"
       ]
     },
     "3510": {
@@ -4385,12 +4383,6 @@
     ],
     "5127": [
       "4999"
-    ],
-    "3623": [
-      "3509"
-    ],
-    "3625": [
-      "3509"
     ]
   }
 }
