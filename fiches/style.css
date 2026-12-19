@@ -374,3 +374,28 @@ nav button{display:inline-flex;align-items:center;gap:8px}nav button svg{width:1
 @media(prefers-reduced-motion:reduce){
   #envelopes .envelope-picture .envelope-manuscript{transition:none}
 }
+
+/* V1.7.7 — fac-similé sans cadre, sobrement posé au survol. */
+#envelopes .envelope-picture .envelope-manuscript{
+  left:13%;
+  top:34%;
+  width:82%;
+  height:35%;
+  max-height:none;
+  object-fit:cover;
+  object-position:50% 32%;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:1px 3px 6px #40352630;
+  filter:none;
+  transform:translate(0,3px) rotate(0deg);
+  transition:opacity .25s ease, transform .3s ease;
+}
+#envelopes .envelope-card:hover .envelope-manuscript,
+#envelopes .envelope-card:focus-visible .envelope-manuscript{
+  transform:translate(9px,-3px) rotate(-1.5deg);
+}
+@media(prefers-reduced-motion:reduce){
+  #envelopes .envelope-picture .envelope-manuscript{transition:none}
+}
