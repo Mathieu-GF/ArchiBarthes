@@ -399,3 +399,36 @@ nav button{display:inline-flex;align-items:center;gap:8px}nav button svg{width:1
 @media(prefers-reduced-motion:reduce){
   #envelopes .envelope-picture .envelope-manuscript{transition:none}
 }
+
+/* V1.7.8 — geste de saisie : seule l'enveloppe se soulève. */
+#envelopes .envelope-picture .envelope-manuscript{display:none}
+#envelopes .envelope-card{
+  --envelope-lift-x:3px;
+  --envelope-lift-angle:1.5deg;
+}
+#envelopes .envelope-card:nth-child(even){
+  --envelope-lift-x:-3px;
+  --envelope-lift-angle:-1.5deg;
+}
+#envelopes .envelope-picture{
+  transform-origin:50% 70%;
+  transform:translate(0,0) rotate(0deg);
+  transition:transform .32s cubic-bezier(.22,.61,.36,1);
+}
+#envelopes .envelope-picture .envelope-paper{
+  transition:filter .32s ease;
+}
+#envelopes .envelope-card:not(:disabled):hover .envelope-picture,
+#envelopes .envelope-card:focus-visible .envelope-picture{
+  transform:translate(var(--envelope-lift-x),-4px) rotate(var(--envelope-lift-angle));
+}
+#envelopes .envelope-card:not(:disabled):hover .envelope-picture .envelope-paper,
+#envelopes .envelope-card:focus-visible .envelope-picture .envelope-paper{
+  filter:drop-shadow(4px 11px 9px #54442e36);
+}
+@media(prefers-reduced-motion:reduce){
+  #envelopes .envelope-picture,
+  #envelopes .envelope-picture .envelope-paper{transition:none}
+  #envelopes .envelope-card:not(:disabled):hover .envelope-picture,
+  #envelopes .envelope-card:focus-visible .envelope-picture{transform:none}
+}
