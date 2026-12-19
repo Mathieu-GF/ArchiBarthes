@@ -98,9 +98,9 @@ function renderEnvelopes(){
   if(i===7&&!rows.length)return;
   const b=el('button','envelope-card');b.type='button';b.disabled=!rows.length;
   const pic=el('div','envelope-picture');pic.setAttribute('aria-hidden','true');
-  const cover=(rows.find(f=>f.images?.[0]&&!ArchiDates.material(f))||rows.find(f=>f.images?.[0]))?.images[0];
+  const cover=(rows.find(f=>f.images?.[0]&&!ArchiDates.otherNature(f)&&f.bodyText?.trim())||rows.find(f=>f.images?.[0]&&!ArchiDates.material(f))||rows.find(f=>f.images?.[0]))?.images[0];
   if(cover){const im=el('img','envelope-manuscript');im.loading='lazy';im.alt='';im.src=cover;im.onerror=()=>im.remove();pic.append(im)}
-  const paper=el('img','envelope-paper');paper.alt='';paper.src='enveloppe-bnf.png?v=1';pic.append(paper,el('span','envelope-number',i<7?String(i+1):'—'));
+  const paper=el('img','envelope-paper');paper.alt='';paper.src='enveloppe-bnf.png?v=2';pic.append(paper,el('span','envelope-number',i<7?String(i+1):'—'));
   const caption=el('div','envelope-caption');caption.append(el('strong','',i<7?archiveLabels[i]:'Sans cote renseignée ou non reconnue'),el('span','envelope-count',rows.length+' document'+(rows.length===1?'':'s')));
   b.append(pic,caption);b.onclick=()=>{browseEnvelope=i+1;browseIndex=0;browseSide=0;renderBrowse();$('bback').focus({preventScroll:true});$('browse').scrollIntoView({block:'start'});};grid.append(b)
  });

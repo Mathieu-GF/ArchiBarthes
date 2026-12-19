@@ -288,3 +288,58 @@ nav button{display:inline-flex;align-items:center;gap:8px}nav button svg{width:1
 }
 @media(prefers-reduced-motion:reduce){#envelopes .envelope-manuscript,#browse .bfragment{transition:none}}
 #results.readingmode .card-bookmark{top:calc(clamp(145px,15vw,184px) + 10px)}
+
+/* V1.7.2 — enveloppes fermées : apparition du fac-similé en filigrane. */
+#envelopes .envelope-picture{overflow:visible;isolation:isolate}
+#envelopes .envelope-picture::before,
+#envelopes .envelope-picture::after{display:none;content:none}
+#envelopes .envelope-picture .envelope-manuscript{
+  position:absolute;
+  z-index:3;
+  left:11%;
+  top:23%;
+  width:78%;
+  height:52%;
+  object-fit:cover;
+  object-position:50% 52%;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
+  transform:none;
+  filter:grayscale(1) contrast(.9) brightness(1.13);
+  mix-blend-mode:multiply;
+  opacity:0;
+  /* Estomper le cadre photographique sans modifier le fac-similé original. */
+  -webkit-mask-image:radial-gradient(ellipse at center,#000 15%,#000d 38%,#0006 67%,transparent 100%);
+  mask-image:radial-gradient(ellipse at center,#000 15%,#000d 38%,#0006 67%,transparent 100%);
+  pointer-events:none;
+  transition:opacity .42s ease;
+}
+#envelopes .envelope-card:hover .envelope-manuscript,
+#envelopes .envelope-card:focus-visible .envelope-manuscript{
+  transform:none;
+  opacity:.30;
+}
+#envelopes .envelope-number{
+  z-index:4;
+  top:11.5%;
+  left:12%;
+  font-family:"Bradley Hand","Segoe Print","Snell Roundhand",cursive;
+  font-size:19px;
+  font-weight:400;
+  font-style:normal;
+  line-height:1;
+  color:#776957;
+  opacity:.78;
+  text-shadow:.3px .1px #77695755;
+  border:1px solid #77695780;
+  border-radius:47% 54% 46% 52%;
+  min-width:25px;
+  min-height:25px;
+  padding:1px 5px;
+  transform:rotate(-9deg);
+}
+#envelopes .envelope-card:nth-child(2n) .envelope-number{transform:rotate(5deg);border-radius:54% 45% 51% 47%}
+#envelopes .envelope-card:nth-child(3n) .envelope-number{transform:rotate(-4deg);opacity:.69}
+@media(prefers-reduced-motion:reduce){#envelopes .envelope-picture .envelope-manuscript{transition:none}}
