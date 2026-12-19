@@ -209,7 +209,7 @@
   {
     "id": "2621",
     "title": "Aéroport de Biarritz-Pays Basque",
-    "description": "L'aéroport de Biarritz - Pays Basque se nommait aéroport de Biarritz-Anglet-Bayonne jusqu'au 2 juin 2015 (et historiquement aéroport de Biarritz Parme). L’aéroport est actuellement implanté sur le plateau de Parme, un terrain acquis en 1922 par le conseil général des Basses-Pyrénées. L’aéroport fut par la suite bombardé durant la Seconde Guerre mondiale et remis en service en avril 1954. La construction de l'actuelle l'aérogare s'est achevée en 1994.",
+    "description": "L'aéroport de Biarritz - Pays Basque se nommait aéroport de Biarritz-Anglet-Bayonne jusqu'au 2 juin 2015 (et historiquement aéroport de Biarritz Parme). L’aéroport est actuellement implanté sur le plateau de Parme, un terrain acquis en 1922 par le conseil général des Basses-Pyrénées. L’aéroport fut par la suite bombardé durant la Seconde Guerre mondiale et remis en service en avril 1954. La construction de l'actuelle l'aérogare s'est achevée en 1992.",
     "extended": "",
     "category": "Aéroport",
     "categoryId": "1375-7235",
@@ -280,6 +280,25 @@
         "title": "Fiche 0122 (10 Sep 1975)"
       }
     ]
+  },
+  {
+    "id": "5038",
+    "title": "Aéroport de Saint-Sébastien",
+    "description": "Du 13 au 26 septembre 1968, Barthes se rend au Maroc depuis Urt. Il prend l’avion à l’aéroport de Saint-Sébastien sur la commune de Fontarrabie pour rejoindre Tanger après une escale à Malaga.",
+    "extended": "",
+    "category": "Aéroport",
+    "categoryId": "1375-7235",
+    "country": "Espagne",
+    "city": "Fontarrabie",
+    "address": "",
+    "district": "",
+    "geometry": [
+      "POINT(-1.7919056 43.3566213)"
+    ],
+    "images": [
+      "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=11e44dd51690679db62c4dfd1030adc495c81b52"
+    ],
+    "fiches": []
   },
   {
     "id": "2875",
