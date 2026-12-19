@@ -10,8 +10,8 @@
   },
   "1726": {
     "number": "0017",
-    "title": "Fiche 0017 (1 Nov 1969)",
-    "date": "1969-11-01",
+    "title": "Fiche 0017 (1 Nov 1969 to 30 Nov 1969)",
+    "date": "{\"start\":{\"earliest\":\"1969-11-01\"},\"end\":{\"latest\":\"1969-11-30\"},\"estMinDate\":1969.1101,\"estMaxDate\":1969.113}",
     "html": "<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Novembre 1969</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Voyage à Londres : Belmondo au bar d’Orly avec des copains copinants. Retour de Londres : Belmondo installé à l’avance en première, hôtesse aux petits soins. N’est-ce pas le type même de l’Incident . ( Cf. Queneau)</span></p>",
     "images": [
       "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=e9269a1cf4d6ef803fb9cb4a1884c6806879b2d4"
@@ -286,8 +286,8 @@
   },
   "1854": {
     "number": "0157",
-    "title": "Fiche 0157 (1 May 1977)",
-    "date": "1977-05-01",
+    "title": "Fiche 0157 (March 1977)",
+    "date": "{\"start\":{\"earliest\":\"1977-03-01\"},\"end\":{\"latest\":\"1977-03-31\"},\"determination\":\"1\",\"comment\":\"1977-05\",\"estMinDate\":1977.0301,\"estMaxDate\":1977.0331}",
     "html": "<p style=\"text-align: right;\"><span style=\"font-size: 12pt;\">Mai 77</span></p>\n<p style=\"text-align: justify;\"><span style=\"font-size: 12pt;\">Mon intelligence se réduit : je comprends de moins en moins le discours des amis (J[ean] L[uc]), des profs (hier, Seebacher, Decottignies<a href=\"#_ftn1\" name=\"_ftnref1\">[1]</a>).</span></p>\n<hr>\n<p style=\"text-align: justify;\"><span style=\"font-size: 10pt;\"><a href=\"#_ftnref1\" name=\"_ftn1\">[1]</a> Jacques Seebacher (1930-2008) est un historien de la littérature. Spécialiste de Victor Hugo, il crée autour de son œuvre un Groupe international et interuniversitaire de travail à l’Université Paris-VII. Jean Decottignies (1918-2003), professeur de littérature à Lille, est connu pour ses travaux sur Pierre Klossowski et les poètes du mouvement surréaliste. Nourri des écrivains et des penseurs de la modernité (Blanchot, Deleuze, Nietzsche), il partage avec Barthes l’amour du Japon et la connaissance éclairée du bouddhisme zen.</span></p>",
     "images": [
       "https://heurist.huma-num.fr/heurist/?db=GrandFichier_RB&file=a5bad6895adc7011d9bef641f0d896a127a75e60"
