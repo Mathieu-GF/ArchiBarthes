@@ -343,3 +343,34 @@ nav button{display:inline-flex;align-items:center;gap:8px}nav button svg{width:1
 #envelopes .envelope-card:nth-child(2n) .envelope-number{transform:rotate(5deg);border-radius:54% 45% 51% 47%}
 #envelopes .envelope-card:nth-child(3n) .envelope-number{transform:rotate(-4deg);opacity:.69}
 @media(prefers-reduced-motion:reduce){#envelopes .envelope-picture .envelope-manuscript{transition:none}}
+
+/* V1.7.6 — une fiche posée sur l'enveloppe au survol. */
+#envelopes .envelope-picture .envelope-manuscript{
+  z-index:3;
+  left:13%;
+  top:34%;
+  width:82%;
+  height:auto;
+  max-height:52%;
+  object-fit:contain;
+  border:3px solid #f7f3e7;
+  border-radius:1px;
+  background:#f7f3e7;
+  box-shadow:2px 6px 12px #40352640;
+  filter:none;
+  mix-blend-mode:normal;
+  -webkit-mask-image:none;
+  mask-image:none;
+  opacity:0;
+  transform:translate(0, 5px) rotate(0deg);
+  transform-origin:center;
+  transition:opacity .28s ease, transform .34s cubic-bezier(.2,.7,.25,1);
+}
+#envelopes .envelope-card:hover .envelope-manuscript,
+#envelopes .envelope-card:focus-visible .envelope-manuscript{
+  opacity:1;
+  transform:translate(12px,-7px) rotate(4deg);
+}
+@media(prefers-reduced-motion:reduce){
+  #envelopes .envelope-picture .envelope-manuscript{transition:none}
+}
