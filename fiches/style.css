@@ -288,3 +288,58 @@ nav button{display:inline-flex;align-items:center;gap:8px}nav button svg{width:1
 }
 @media(prefers-reduced-motion:reduce){#envelopes .envelope-manuscript,#browse .bfragment{transition:none}}
 #results.readingmode .card-bookmark{top:calc(clamp(145px,15vw,184px) + 10px)}
+
+/* V1.7.1 — trois épaisseurs de papier insérées dans l'ouverture.
+   Même image d'enveloppe, mêmes proportions, aucun changement HTML/JS. */
+#envelopes .envelope-picture::before,
+#envelopes .envelope-picture::after{
+  content:"";
+  display:block;
+  position:absolute;
+  right:auto;
+  bottom:auto;
+  height:31%;
+  z-index:0;
+  pointer-events:none;
+  border:1px solid #b9b1a1;
+  border-radius:1px;
+  background:linear-gradient(180deg,#f9f5e9 0%,#eee9dc 100%);
+  box-shadow:0 1px 2px #4e423628;
+}
+#envelopes .envelope-picture::before{
+  width:75%;
+  left:13%;
+  top:-8.5%;
+  transform:rotate(1.4deg);
+}
+#envelopes .envelope-picture::after{
+  width:76%;
+  left:10%;
+  top:-6%;
+  transform:rotate(-1.4deg);
+  background:linear-gradient(180deg,#fcfaf1 0%,#f0ebdc 100%);
+}
+/* Une véritable numérisation au premier plan de la pile, derrière la lèvre kraft. */
+#envelopes .envelope-picture .envelope-manuscript{
+  width:74%;
+  height:29%;
+  left:13%;
+  top:-4.8%;
+  object-fit:cover;
+  object-position:50% 53%;
+  border:3px solid #f9f6ec;
+  background:#f9f6ec;
+  clip-path:inset(0 3% 0 3%);
+  transform:rotate(.4deg);
+  box-shadow:0 1px 2px #4e423620;
+  transition:transform .23s ease;
+}
+#envelopes .envelope-card:hover .envelope-manuscript,
+#envelopes .envelope-card:focus-visible .envelope-manuscript{
+  transform:translateY(-7px) rotate(.4deg);
+}
+@media(prefers-reduced-motion:reduce){
+  #envelopes .envelope-picture .envelope-manuscript{transition:none}
+  #envelopes .envelope-card:hover .envelope-manuscript,
+  #envelopes .envelope-card:focus-visible .envelope-manuscript{transform:rotate(.4deg)}
+}
