@@ -16,10 +16,10 @@ function makeArt(d,lazy=true){const wrap=document.createElement('div');wrap.clas
 function fallback(d,wrap){const p=document.createElement('div');p.className='fallback fallback-'+d.type;const mark=document.createElement('b');mark.textContent=d.type==='music'?'♪':d.type==='book'?'LIVRE':'✳';const title=document.createElement('span');title.textContent=d.title;const who=document.createElement('small');who.textContent=creator(d.creator);p.append(mark,title,who);wrap.append(p);return wrap}
 // V1.4 : bandeau documentaire alimenté exclusivement par les données synchronisées.
 function archiveDates(rows){
- const months=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
- const dates=rows.map(r=>{const m=frenchTitle(r.title).match(/\b(\d{1,2})\s+([a-zéû]+)\s+(\d{4})\b/i);if(!m)return null;const month=months.indexOf(m[2].toLowerCase());return month<0?null:{day:Number(m[1]),month,year:Number(m[3]),key:Number(m[3])*10000+(month+1)*100+Number(m[1])}}).filter(Boolean).sort((a,b)=>a.key-b.key);
- if(!dates.length)return '';const a=dates[0],z=dates.at(-1),fmt=d=>`${d.day} ${months[d.month]} ${d.year}`;
- if(a.key===z.key)return fmt(a);return a.year===z.year?`${a.day} ${months[a.month]} – ${fmt(z)}`:`${fmt(a)} – ${fmt(z)}`;
+ const dates=rows.filter(r=>r.date!==undefined&&ArchiDates.get(r).start).sort(ArchiDates.compare);
+ if(!dates.length)return '';
+ const a=ArchiDates.get(dates[0]),z=ArchiDates.get(dates.at(-1));
+ return a.label===z.label?a.label:a.label+' – '+z.label;
 }
 function makeCard(d){
  const b=document.createElement('button');b.type='button';b.className='item';
@@ -37,10 +37,14 @@ function closePlayer(){$('player').replaceChildren();$('playerWrap').hidden=true
 function video(id){if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;const frame=document.createElement('iframe');frame.src=`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`;frame.title='Vidéo';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';frame.allowFullscreen=true;$('player').replaceChildren(frame);$('playerWrap').hidden=false}
 function openDetail(d,trigger){current=d;lastFocus=trigger;$('detailCategory').textContent='BARTHOTHÈQUE / '+category(d).toUpperCase();closePlayer();$('hero').replaceChildren(makeArt(d,false));$('detailTitle').textContent=d.title;$('detailMeta').textContent=[creator(d.creator),d.year||d.century].filter(Boolean).join(' · ');$('description').innerHTML=sanitizeDescription(d.description);for(const [label,value] of [['Titre alternatif',d.alternateTitle],['Éditeur scientifique',creator(d.editor)]]){if(value){const p=document.createElement('p');p.textContent=label+' : '+value;$('description').append(p)}}$('description').hidden=!$('description').textContent.trim();const btns=$('videoButtons');btns.replaceChildren();for(const [i,id] of (d.videoIds||[]).entries()){const btn=document.createElement('button');btn.type='button';btn.textContent=d.type==='music'?((d.videoIds||[]).length>1?'▶ Écouter '+(i+1):'▶ Écouter'):((d.videoIds||[]).length>1?'▶ Vidéo '+(i+1):'▶ Voir la vidéo');btn.onclick=()=>video(id);btns.append(btn)}$('filmSection').hidden=!(d.videoIds||[]).length;$('recordid').hidden=true;$('recordid').textContent='';$('filmSection').querySelector('h3').textContent=d.type==='music'?'Écouter':((d.videoIds||[]).length>1?'Vidéos':'Vidéo');$('overlay').hidden=false;document.body.style.overflow='hidden';$('close').focus();renderLinked(d)}
 function closeDetail(){dismissNote();if($('overlay').hidden)return;closePlayer();$('overlay').hidden=true;document.body.style.overflow='';current=null;if(lastFocus?.isConnected)lastFocus.focus()}
+let linkedCorpus={};
+async function loadLinkedCorpus(){
+ try{const response=await fetch('../fiches/fiches.json');if(response.ok){const rows=await response.json();linkedCorpus=Object.fromEntries(rows.map(f=>[String(f.id),f]));}}catch(e){}
+}
 function normalizedLinked(raw,id){
  if(!raw)return null; // Pas de fichier de synchronisation.
  const collection=raw.records||raw;
- return Array.isArray(collection[String(id)])?collection[String(id)]:null;
+ return Array.isArray(collection[String(id)])?collection[String(id)].map(r=>{const f=linkedCorpus[String(r.id)];return f?{...r,date:f.date,number:f.number,nature:f.nature,dateOrigin:f.dateOrigin}:r}).sort(ArchiDates.compare):null;
 }
 // V1.2.1 : le XML Heurist peut contenir du HTML éditorial échappé.
 // Ne reconstruire que les éléments typographiques autorisés, sans code actif.
@@ -116,7 +120,7 @@ function renderLinked(d){
  if(rows===null){const p=document.createElement('p');p.className='annotation';p.textContent='Les fiches liées ne sont pas encore synchronisées. La notice et les ressources restent disponibles.';el.append(p);return}
  if(!rows.length){const p=document.createElement('p');p.className='annotation';p.textContent='Aucune fiche du Grand Fichier associée à cette œuvre dans le dernier export.';el.append(p);return}
  const count=document.createElement('p');count.className='linkedCount';count.textContent=rows.length+' fiche'+(rows.length>1?'s':'')+' associée'+(rows.length>1?'s':'');el.append(count);
- for(const r of rows){const row=document.createElement('details');row.className='linkedrow';const summary=document.createElement('summary');summary.textContent=frenchTitle(r.title);row.append(summary);row.open=rows.length===1;
+ for(const r of rows){const row=document.createElement('details');row.className='linkedrow';const summary=document.createElement('summary');summary.textContent=r.date!==undefined?'Fiche '+(r.number||r.id)+' · '+ArchiDates.get(r).label:frenchTitle(r.title);row.append(summary);row.open=rows.length===1;
  if(r.summary){const body=document.createElement('div');body.className='linkedText';renderLinkedMarkup(body,r.summary);enhanceNotes(body);row.append(body)}
  el.append(row)}
 }
@@ -126,5 +130,5 @@ async function init(){initKeys();try{
  const [films,extra]=await Promise.all([loadJSON('films.json'),loadJSON('collections-v2.json')]);
  records=[...films.records.map(d=>({...d,type:'film'})),...extra.records].sort((a,b)=>a.title.localeCompare(b.title,'fr',{sensitivity:'base'}));
  linkedRecords={};for(const path of ['fiches-liees.json','fiches-liees-v2.json']){try{const x=await loadJSON(path);Object.assign(linkedRecords,x.records||x)}catch(e){console.info(path,e.message)}}
- render();}catch(e){$('status').textContent='Impossible de charger la collection. ('+e.message+')'}}
+ await loadLinkedCorpus();render();}catch(e){$('status').textContent='Impossible de charger la collection. ('+e.message+')'}}
 init();
