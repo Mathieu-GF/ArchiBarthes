@@ -1,15 +1,5 @@
 {
   "people": {
-    "2620": {
-      "name": "François Reinchenbach",
-      "surname": "Reinchenbach",
-      "aliases": [],
-      "dates": "1921-07-03 — 1993-02-02",
-      "bio": "Réalisateur, cinéaste franco-suisse, documentariste et collectionneur de masques mexicains.",
-      "fiches": [
-        "1720"
-      ]
-    },
     "2626": {
       "name": "Jean-Paul Belmondo",
       "surname": "Belmondo",
@@ -3029,9 +3019,6 @@
     }
   },
   "byFiche": {
-    "1720": [
-      "2620"
-    ],
     "1726": [
       "2626"
     ],

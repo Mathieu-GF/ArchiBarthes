@@ -14,6 +14,22 @@
       "editor": ""
     },
     {
+      "id": "3367",
+      "type": "film",
+      "title": "Le charme discret de la bourgeoisie",
+      "creator": "Buñuel, Luis",
+      "year": "1972",
+      "imageId": "4b8629466daa48066af9bc124950bfce944e0587",
+      "videoIds": [
+        "i02xXf190sA",
+        "sbL9NbKPiJQ"
+      ],
+      "description": "",
+      "alternateTitle": "",
+      "century": "",
+      "editor": ""
+    },
+    {
       "id": "3369",
       "type": "film",
       "title": "Le pull over rouge",
