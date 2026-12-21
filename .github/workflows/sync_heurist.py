@@ -13,6 +13,9 @@ DB = "GrandFichier_RB"
 TYPES = {"102":"Fiches", "10":"Personnes", "12":"Lieux", "108":"Films", "70":"Livres", "107":"Musiques"}
 WORKS = {"108":"film","70":"book","107":"music"}
 ROOT=Path(__file__).resolve().parents[1]
+# Heurist GrandFichier_RB : vocabulaire « Nature de l'espace », validé le 21/12/2026.
+SPACE_FIELD = "1387-1120"
+SPACE_TERMS = {"7600":"Lieu fixe", "7601":"Déplacement", "7602":"Espace de transport"}
 def tag(e): return e.tag.rsplit("}",1)[-1]
 def child(e,k): return next((x for x in e if tag(x)==k),None)
 def txt(e,k):
@@ -227,7 +230,47 @@ def person(r):
     return dict(id=rid(r),name=name,surname=surname or name,initials="".join(x[0].upper() for x in [given,surname] if x) or name[:1],bio=markup(first(r,"2-3"))[0],image=next(("https://heurist.huma-num.fr/heurist/?db="+DB+"&file="+n if n else u for u,n in files(r,"2-39")),""),dates=dates,categories=person_categories(r),gender=val(r,"2-20"),aliases=vals(r,"3-1009"))
 def place(r):
     cat=first(r,"3-1068")
-    return dict(id=rid(r),title=txt(r,"title"),description=markup(first(r,"2-3"))[1],extended=markup(first(r,"2-4"))[1],category=value(cat),categoryId=cat.get("termConceptID","") if cat is not None else "",country=val(r,"1125-129"),city=val(r,"1375-1072"),address=val(r,"1387-1081"),district=val(r,"1387-1117"),geometry=[w for d in ds(r,"2-28") for w in [txt(child(d,"geo"),"wkt") if child(d,"geo") is not None else txt(d,"wkt") or value(d)] if re.match(r"^(?:POINT|LINESTRING|POLYGON|MULTIPOINT|MULTILINESTRING|MULTIPOLYGON)\s*\(",w,re.I)],images=images(r,"1375-1058"),fiches=[])
+    nature=first(r,SPACE_FIELD)
+    row=dict(id=rid(r),title=txt(r,"title"),description=markup(first(r,"2-3"))[1],extended=markup(first(r,"2-4"))[1],category=value(cat),categoryId=cat.get("termConceptID","") if cat is not None else "",country=val(r,"1125-129"),city=val(r,"1375-1072"),address=val(r,"1387-1081"),district=val(r,"1387-1117"),geometry=[w for d in ds(r,"2-28") for w in [txt(child(d,"geo"),"wkt") if child(d,"geo") is not None else txt(d,"wkt") or value(d)] if re.match(r"^(?:POINT|LINESTRING|POLYGON|MULTIPOINT|MULTILINESTRING|MULTIPOLYGON)\s*\(",w,re.I)],images=images(r,"1375-1058"),fiches=[])
+    # Ne pas ajouter de clés vides aux lieux non renseignés : seuls les lieux
+    # effectivement enrichis doivent apparaître comme modifiés.
+    if nature is not None:
+        label=value(nature)
+        term=(nature.get("termConceptID") or nature.get("termID") or "").strip()
+        if label or term:
+            row["natureEspace"]=label
+            row["natureEspaceId"]=term
+    return row
+
+def space_term_local(term):
+    term=str(term or "").strip()
+    if term.startswith("1387-"):
+        return term.split("-",1)[1]
+    return term
+
+def space_report(places):
+    counts=collections.Counter()
+    issues=[]
+    blank=0
+    for p in places:
+        term=space_term_local(p.get("natureEspaceId"))
+        label=p.get("natureEspace","")
+        if not term and not label:
+            blank+=1
+        elif term in SPACE_TERMS:
+            counts[term]+=1
+            if label and label!=SPACE_TERMS[term]:
+                issues.append(f"{p['id']} : libellé {label!r} inattendu pour le terme {term}")
+        else:
+            issues.append(f"{p['id']} : nature {label!r}, identifiant de terme absent ou inattendu ({term or 'vide'})")
+    lines=["","### Nature de l’espace (champ Heurist 1120)"]
+    lines.extend(f"- {label} ({term}) : {counts[term]}" for term,label in SPACE_TERMS.items())
+    lines.append(f"- Non renseigné : {blank}")
+    lines.append(f"- Total identifié par les termes validés : {sum(counts.values())} / {len(places)}")
+    if not sum(counts.values()):
+        issues.append("Aucune nature de l’espace reconnue ; vérifier le champ 1387-1120 dans l’export XML.")
+    return lines,issues
+
 def work(r,people,unresolved):
     def names(k):
         a=[]
@@ -313,7 +356,7 @@ def summarize(payload,unresolved,root,out):
         report.append(f"| {path} | {len(a)} | {len(b)} | {len(added)} | {len(removed)} | {len(changed)} |")
         if len(removed)>max(3,len(a)*.1):warnings.append(f"{path}: retraits nombreux, vérifier l’export")
         if isinstance(new,list) or path.endswith(("films.json","collections-v2.json")):
-            for field in ("html","bio","description","images","image","imageId","creator","year","videoIds","genres","themes","geometry","nature","dateOrigin","alternativeNumber","archiveTitle"):
+            for field in ("html","bio","description","images","image","imageId","creator","year","videoIds","genres","themes","geometry","nature","dateOrigin","alternativeNumber","archiveTitle","natureEspace","natureEspaceId"):
                 loss=[k for k in a.keys()&b.keys() if isinstance(a[k],dict) and a[k].get(field) and not b[k].get(field)]
                 if loss:warnings.append(f"{path} : {len(loss)} pertes de champ {field} (IDs {', '.join(sorted(loss)[:12])})")
         d=out/path;d.parent.mkdir(parents=True,exist_ok=True);d.write_text(json.dumps(new,ensure_ascii=False,indent=2)+"\n")
@@ -333,6 +376,9 @@ def summarize(payload,unresolved,root,out):
         used={v for f in payload["fiches/fiches.json"] for v in f[k]}
         unknown=used-known
         report.append(f"- Taxonomie {key} : {len(used)} libellés utilisés, {len(unknown)} absents du vocabulaire local (contrôle requis).")
+    space_lines, space_warnings=space_report(payload["altas-lieux/lieux.json"])
+    report+=space_lines
+    warnings+=space_warnings
     report+=["","### Nature documentaire"]
     counts=collections.Counter(f["nature"] or "(non renseignée)" for f in payload["fiches/fiches.json"])
     for label,n in sorted(counts.items()):report.append(f"- {label} : {n}")
