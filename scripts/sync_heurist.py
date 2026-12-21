@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 
 BASE = "https://heurist.huma-num.fr/heurist/export/xml/flathml.php"
 DB = "GrandFichier_RB"
-TYPES = {"102":"Fiches", "10":"Personnes", "12":"Lieux", "108":"Films", "70":"Livres", "107":"Musiques"}
+TYPES = {"102":"Fiches", "10":"Personnes", "12":"Lieux", "108":"Films", "70":"Livres", "107":"Musiques", "116":"Ensembles de fiches"}
 WORKS = {"108":"film","70":"book","107":"music"}
 ROOT=Path(__file__).resolve().parents[1]
 # Heurist GrandFichier_RB : vocabulaire « Nature de l'espace », validé le 21/12/2026.
@@ -50,7 +50,7 @@ def records(raw, typ):
     # Heurist sépare resultCount (notices demandées) et recordCount
     # (notices + enregistrements natifs de relation, depth=0.5).
     if len(rows)!=int(count): raise ValueError(f"{typ}: export incomplet ({len(rows)}/{count} notices du type demandé ; {len(allrows)} enregistrements au total)")
-    if not rows: raise ValueError(f"{typ}: collection vide — arrêt de sécurité")
+    if not rows and typ!="116": raise ValueError(f"{typ}: collection vide — arrêt de sécurité")
     rc=txt(root,"recordCount")
     if rc and (not rc.isdigit() or int(rc)!=len(allrows)): raise ValueError(f"{typ}: recordCount incohérent")
     if len(rows)+len(relations)!=len(allrows):
@@ -67,7 +67,7 @@ def records(raw, typ):
         raise ValueError(f"{typ}: visibilité non attestée pour une notice principale")
     public_rows=[r for r in rows if r.get("visibility")=="public"]
     public_relations=[r for r in relations if r.get("visibility")=="public"]
-    if not public_rows:raise ValueError(f"{typ}: aucune notice publique — arrêt de sécurité")
+    if not public_rows and typ!="116":raise ValueError(f"{typ}: aucune notice publique — arrêt de sécurité")
     return Export(public_rows,public_relations,len(rows)-len(public_rows),len(relations)-len(public_relations))
 def fetch_xml(query):
     typ=query
@@ -271,6 +271,75 @@ def space_report(places):
         issues.append("Aucune nature de l’espace reconnue ; vérifier le champ 1387-1120 dans l’export XML.")
     return lines,issues
 
+# Ensemble documentaire : champs locaux 1121–1125 (concepts 1387).
+# Une seule source de rattachement : le pointeur porté par la fiche.
+# Les autres JSON restent intacts ; l'interface retrouve le groupe en
+# indexant fiches/fiches.json par ensemble.id puis en triant par ensembleRank.
+def attach_ensembles(rawf, rawgroups, fiches):
+    groups={}
+    for r in rawgroups:
+        if kind(r)!="116" or r.get("visibility")!="public":
+            continue
+        i=rid(r)
+        title=single_value(r,"1387-1121")
+        if not title:raise ValueError(f"Ensemble public {i} : intitulé absent")
+        terms=ds(r,"1387-1122")
+        if len(terms)>1:raise ValueError(f"Ensemble public {i} : nature multiple")
+        term=terms[0] if terms else None
+        desc=ds(r,"1387-1123")
+        if len(desc)>1:raise ValueError(f"Ensemble public {i} : description multiple")
+        groups[i]={"id":i,"title":title,"nature":value(term),
+                   "natureId":(term.get("termConceptID") or term.get("termID") or "") if term is not None else "",
+                   "description":markup(desc[0])[1] if desc else ""}
+    fd={f["id"]:f for f in fiches}
+    members=collections.defaultdict(dict)
+    excluded=0
+    orphan_ranks=0
+    for r in rawf:
+        i=rid(r)
+        if r.get("visibility")!="public" or i not in fd:continue
+        pointers=ds(r,"1387-1124")
+        rank_text=single_value(r,"1387-1125")
+        if not pointers:
+            if rank_text:orphan_ranks+=1
+            continue
+        ids=refs(r,["1387-1124"])
+        if len(pointers)!=1 or len(ids)!=1 or not re.fullmatch(r"[1-9][0-9]*",ids[0]):
+            raise ValueError(f"Fiche publique {i} : rattachement illisible ou multiple")
+        gid=ids[0]
+        if gid not in groups:
+            # Ne jamais réinjecter l'ID ou le titre d'une cible non publique.
+            excluded+=1
+            continue
+        if not re.fullmatch(r"[1-9][0-9]*(?:\.0+)?",rank_text):
+            raise ValueError(f"Fiche publique {i} : rang positif entier obligatoire dans son ensemble public")
+        rank=int(rank_text.split(".")[0])
+        if rank in members[gid]:
+            raise ValueError(f"Ensemble public {gid} : rang {rank} en double")
+        members[gid][rank]=i
+        fd[i]["ensemble"]=dict(groups[gid])
+        fd[i]["ensembleRank"]=rank
+    report=["","### Ensembles de fiches (type 116 ; champs 1121–1125)",
+            f"- Ensembles publics exportés : {len(groups)}",
+            f"- Ensembles publics avec fiches publiques rattachées : {len(members)}",
+            f"- Fiches publiques rattachées : {sum(len(m) for m in members.values())}",
+            f"- Rattachements écartés (cible absente ou non publique) : {excluded}",
+            f"- Rangs sans rattachement (non exportés) : {orphan_ranks}"]
+    for gid,order in sorted(members.items(),key=lambda x:int(x[0])):
+        ordered=sorted(order.items())
+        labels=" ; ".join(f"rang {rank} : fiche {fd[i]['number']} (H-ID {i})" for rank,i in ordered)
+        report.append(f"- Ensemble public {gid} — {labels}")
+        if len(order)<2:report.append(f"  - À examiner : ensemble {gid}, une seule fiche publique.")
+        if sorted(order)!=list(range(1,len(order)+1)):
+            report.append(f"  - À examiner : ensemble {gid}, rangs publics non consécutifs (aucun rang inventé).")
+    # Témoins informatifs, sans imposer leur maintien si la base évolue.
+    for i,expected_rank in (("2169",1),("2170",2)):
+        f=fd.get(i,{})
+        if f.get("ensemble",{}).get("id")=="5347" and f.get("ensembleRank")==expected_rank:
+            report.append(f"- Témoin fiche {i} : ensemble 5347, rang {expected_rank} — OK.")
+        else:report.append(f"- Témoin fiche {i} : rattachement attendu non confirmé (à examiner).")
+    return report
+
 def work(r,people,unresolved):
     def names(k):
         a=[]
@@ -306,7 +375,7 @@ def convert(data):
                 if j in wd and wd[j]["type"]==typ:links[j].append({"id":i,"title":row["title"],"number":row["number"],"date":row["date"],"nature":row["nature"],"dateOrigin":row["dateOrigin"],"alternativeNumber":row["alternativeNumber"],"archiveId":row["archiveId"],"archiveTitle":row["archiveTitle"],"summary":row["html"],"url":"https://heurist.huma-num.fr/heurist/?db="+DB+"&recID="+i})
     # Les relations natives (type 1) sont parfois jointes aux exports.
     # Ne retenir que les liens dont les DEUX notices sont publiques.
-    native={rid(r):r for rows in data.values() for r in getattr(rows,"relations",[])}
+    native={rid(r):r for typ,rows in data.items() if typ!="116" for r in getattr(rows,"relations",[])}
     for r in native.values():
         a=refs(r,["2-7"]);b=refs(r,["2-5"])
         if len(a)!=1 or len(b)!=1:continue
@@ -348,7 +417,7 @@ def rows_for(path,payload):
     if path=="fiches/personnes-index.json":return payload["people"]
     if "fiches-liees" in path:return payload["records"]
     return payload
-def summarize(payload,unresolved,root,out):
+def summarize(payload,unresolved,root,out,ensemble_report=None):
     report=["## Synchronisation intégrale — simulation", "", "| Fichier | Avant | Candidat | Ajouts | Retraits | Modifiés |","| --- | ---: | ---: | ---: | ---: | ---: |"]
     warnings=[]
     for path,new in payload.items():
@@ -356,7 +425,7 @@ def summarize(payload,unresolved,root,out):
         report.append(f"| {path} | {len(a)} | {len(b)} | {len(added)} | {len(removed)} | {len(changed)} |")
         if len(removed)>max(3,len(a)*.1):warnings.append(f"{path}: retraits nombreux, vérifier l’export")
         if isinstance(new,list) or path.endswith(("films.json","collections-v2.json")):
-            for field in ("html","bio","description","images","image","imageId","creator","year","videoIds","genres","themes","geometry","nature","dateOrigin","alternativeNumber","archiveTitle","natureEspace","natureEspaceId"):
+            for field in ("html","bio","description","images","image","imageId","creator","year","videoIds","genres","themes","geometry","nature","dateOrigin","alternativeNumber","archiveTitle","natureEspace","natureEspaceId","ensemble","ensembleRank"):
                 loss=[k for k in a.keys()&b.keys() if isinstance(a[k],dict) and a[k].get(field) and not b[k].get(field)]
                 if loss:warnings.append(f"{path} : {len(loss)} pertes de champ {field} (IDs {', '.join(sorted(loss)[:12])})")
         d=out/path;d.parent.mkdir(parents=True,exist_ok=True);d.write_text(json.dumps(new,ensure_ascii=False,indent=2)+"\n")
@@ -379,6 +448,7 @@ def summarize(payload,unresolved,root,out):
     space_lines, space_warnings=space_report(payload["altas-lieux/lieux.json"])
     report+=space_lines
     warnings+=space_warnings
+    if ensemble_report:report+=ensemble_report
     report+=["","### Nature documentaire"]
     counts=collections.Counter(f["nature"] or "(non renseignée)" for f in payload["fiches/fiches.json"])
     for label,n in sorted(counts.items()):report.append(f"- {label} : {n}")
@@ -413,7 +483,8 @@ def main():
     archive_ids={archive_id(r) for r in data["102"]}-{""}
     data["aux"]=auxiliary_records(sorted(set(bibliographic_intermediates(data))|archive_ids,key=int))
     payload,unresolved=convert(data)
-    report=summarize(payload,unresolved,root,out)
+    ensemble_report=attach_ensembles(data["102"],data["116"],payload["fiches/fiches.json"])
+    report=summarize(payload,unresolved,root,out,ensemble_report)
     visibility_report="\n### Visibilité des exports\n" + "\n".join(f"- {TYPES[typ]} : {len(rows)} notices publiques ; {rows.excluded} notices non publiques écartées, {rows.excluded_relations} relations non publiques écartées." for typ,rows in data.items() if typ in TYPES) + "\n"
     report+=visibility_report
     (out/"rapport-sync.md").write_text(report,encoding="utf-8")
