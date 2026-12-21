@@ -14831,7 +14831,15 @@
     ],
     "themes": [
       "[drague]"
-    ]
+    ],
+    "ensemble": {
+      "id": "5347",
+      "title": "Fiches 474-475",
+      "nature": "Scotché",
+      "natureId": "1387-7605",
+      "description": "Deux fiches recto-verso assemblées par du ruban adhésif."
+    },
+    "ensembleRank": 1
   },
   {
     "id": "2170",
@@ -14856,7 +14864,15 @@
     ],
     "themes": [
       "[drague]"
-    ]
+    ],
+    "ensemble": {
+      "id": "5347",
+      "title": "Fiches 474-475",
+      "nature": "Scotché",
+      "natureId": "1387-7605",
+      "description": "Deux fiches recto-verso assemblées par du ruban adhésif."
+    },
+    "ensembleRank": 2
   },
   {
     "id": "2171",
